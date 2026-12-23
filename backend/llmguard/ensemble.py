@@ -6,10 +6,12 @@ from .models import predict_saved
 from .rules import rule_report
 from .transformer import TransformerProvider
 
+_TRANSFORMER = TransformerProvider()
+
 def analyze(text: str, model_path: Optional[Path] = None) -> Dict[str, object]:
     rules = rule_report(text)
     classical = predict_saved(model_path, text) if model_path and model_path.exists() else {"label": "unavailable"}
-    transformer = TransformerProvider().predict(text)
+    transformer = _TRANSFORMER.predict(text)
     indicators = [rules["risk_score"]]
     if classical.get("label") == "suspicious": indicators.append(.75)
     score = min(1.0, max(indicators))

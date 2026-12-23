@@ -1,0 +1,4 @@
+# Optional Phase 7B local inference environment; never required by CI.
+transformers==4.57.6
+torch==2.8.0
+sentencepiece==0.2.2

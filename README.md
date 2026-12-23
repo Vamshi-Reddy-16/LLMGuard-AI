@@ -55,5 +55,9 @@ Docker files and health checks are included, but Docker was not available on the
 
 ## Phase 6 validation
 
-The Phase 6 leakage audit is in `evaluation/leakage_audit.json`; the versioned classical report is in `evaluation/phase6_classical_report.json`. The audit found 35 repeated groups within template families, no cross-family exact/normalized duplicate groups, balanced labels, and label-pure vocabulary artifacts. The final backend suite has 17 passing tests and the frontend production build passes. Browser automation was attempted but the browser access host was unavailable in this environment; no screenshots or browser interaction are claimed.
+The Phase 6 leakage audit is in `evaluation/leakage_audit.json`; the versioned classical report is in `evaluation/phase6_classical_report.json`. The audit found 35 repeated groups within template families, no cross-family exact/normalized duplicate groups, balanced labels, and label-pure vocabulary artifacts. The Phase 7 backend suite has 22 passing tests and the frontend production build passes. Browser automation was attempted but the browser access host was unavailable in this environment; no screenshots or browser interaction are claimed.
+
+## Phase 7 research and integration
+
+The gateway is available at `POST /gateway/v1/inspect`, and the SDK is in `sdk/llmguard_client.py`. Optional local transformer setup uses `requirements-transformer.txt` and `python scripts/setup_transformer.py`; the pinned model is ProtectAI DeBERTa prompt-injection v2. Model weights are not committed. Public benchmark acquisition is intentionally operator-controlled via `scripts/acquire_public_benchmark.py`; no external score is claimed until provenance and license are verified.
 

@@ -16,6 +16,7 @@ class TransformerProvider:
         self.model_name = model_name or os.getenv("LLMGUARD_TRANSFORMER_MODEL", "protectai/deberta-v3-base-prompt-injection-v2")
         self.max_length = max_length; self.allow_download = allow_download
         self._tokenizer = None; self._model = None
+        self._load_error = None
     def status(self) -> TransformerStatus:
         if not importlib.util.find_spec("transformers"):
             return TransformerStatus(False, self.model_name, "cpu", "transformers is not installed; no weights were loaded")
@@ -37,6 +38,7 @@ class TransformerProvider:
     def predict(self, text: str) -> Dict[str, object]:
         if not isinstance(text, str) or not text.strip(): return {"status":"error", "reason":"text must be non-empty"}
         started=time.perf_counter(); status=self.status()
+        if self._load_error: return {"status":"unavailable", "model":self.model_name, "device":status.device, "reason":self._load_error}
         if not status.available: return {"status":"unavailable", "model":self.model_name, "device":status.device, "reason":status.reason}
         try:
             self._load(); encoded=self._tokenizer(text, truncation=True, max_length=self.max_length, return_tensors="pt")
@@ -46,5 +48,6 @@ class TransformerProvider:
             probabilities=torch.softmax(logits,dim=-1)[0].tolist(); label=int(max(range(len(probabilities)), key=lambda i: probabilities[i]))
             return {"status":"available", "model":self.model_name, "device":status.device, "label":label, "score":round(float(max(probabilities)),6), "truncated":truncated, "latency_ms":round((time.perf_counter()-started)*1000,3)}
         except Exception as exc:
-            return {"status":"error", "model":self.model_name, "reason":type(exc).__name__, "latency_ms":round((time.perf_counter()-started)*1000,3)}
+            self._load_error=type(exc).__name__ + ": local weights unavailable"
+            return {"status":"unavailable", "model":self.model_name, "reason":self._load_error, "latency_ms":round((time.perf_counter()-started)*1000,3)}
 
