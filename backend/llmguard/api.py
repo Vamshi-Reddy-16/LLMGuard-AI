@@ -21,7 +21,7 @@ from .model_registry import entries as model_registry_entries
 DB_PATH = Path("llmguard.sqlite3")
 MAX_DOCUMENT_BYTES = 5_000_000
 MAX_BATCH_ITEM_CHARS = 100_000
-app = FastAPI(title="LLMGuard AI", version="1.0.0", description="Prompt injection risk analysis; detection is not authorization.")
+app = FastAPI(title="LLMGuard AI", version="1.1.0", description="Prompt injection risk analysis; detection is not authorization.")
 app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("LLMGUARD_FRONTEND_ORIGIN", "http://localhost:5173")], allow_credentials=False, allow_methods=["GET","POST","PATCH","DELETE","OPTIONS"], allow_headers=["*"])
 
 @app.middleware("http")

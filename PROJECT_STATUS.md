@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 10 — v1.0 portfolio release.
+Phase 11 — v1.1 developer platform release.
 
 ## Verified
 
@@ -48,6 +48,7 @@ Phase 10 — v1.0 portfolio release.
 - Phase 11D/11E: controlled comparative playground sessions and project gateway monitoring added. Playground persistence omits raw input; telemetry stores aggregate request status, latency and input length only. Backend suite: `43 passed`.
 - Phase 11H: model registry endpoint added with actual detector revisions, dataset provenance references, supported length, device and availability metadata. No model weights are committed.
 - Phase 11J: full local regression suite passes `44 tests`; frontend production build passes; bounded runtime smoke and all local integration examples ran against FastAPI. Browser automation/screenshots and Docker remain unverified.
+- Phase 11K: v1.1.0 versioning, release notes, developer platform documentation and explicit single-user/security limitations finalized. Final release gate is pending the remote CI run for the release commit.
 
 ## Not yet verified
 

@@ -18,3 +18,16 @@ query -> local retrieval -> detector -> deterministic policy -> reviewed context
 ```
 
 Policy handling is independent from authorization. The gateway only returns advisory results; the host application retains tool and permission control.
+## Developer platform additions
+
+The local platform layer adds project configuration and a gateway credential boundary around the existing detector:
+
+```text
+local project -> scoped lgk credential -> gateway -> rules/classical/DeBERTa
+       |                 |                     |             |
+ policy versions     hashed key store      usage events   advisory result
+       |                 |                     |
+ policy simulation  revocation/expiry    aggregate monitoring
+```
+
+The project model is single-user and local-only. It is not a substitute for authenticated workspace membership or production tenant isolation.

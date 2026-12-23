@@ -6,7 +6,7 @@ LLMGuard AI is an offline-first research platform for detecting prompt-injection
 
 ## Status
 
-v1.0.0 is a locally verifiable portfolio release. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the evidence ledger. Synthetic data is used for development; the external benchmark is separately provenance-tracked. No result is a production security guarantee.
+v1.1.0 is a locally verifiable developer-platform release. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the evidence ledger. Synthetic data is used for development; the external benchmark is separately provenance-tracked. No result is a production security guarantee.
 
 ## Phase 1 quick start
 
@@ -75,5 +75,5 @@ See [docs/release-checklist.md](docs/release-checklist.md) and [docs/model-card.
 
 ## Phase 11 developer platform
 
-The local workspace layer supports developer projects, hashed project credentials, scoped gateway access, immutable policy drafts/publications, policy simulation, controlled playground sessions and aggregate gateway monitoring. See [workspace architecture](docs/workspace-architecture.md), [API credentials](docs/api-credentials.md), [policy lifecycle](docs/policy-lifecycle.md), [monitoring](docs/monitoring.md), and [integration examples](docs/integration-examples.md).
+The local workspace layer supports developer projects, hashed project credentials, scoped gateway access, immutable policy drafts/publications, policy simulation, controlled playground sessions, project review metadata, model registry metadata and aggregate gateway monitoring. See [workspace architecture](docs/workspace-architecture.md), [API credentials](docs/api-credentials.md), [policy lifecycle](docs/policy-lifecycle.md), [monitoring](docs/monitoring.md), and [integration examples](docs/integration-examples.md).
 

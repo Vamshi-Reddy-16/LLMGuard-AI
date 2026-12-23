@@ -1,4 +1,4 @@
-# v1.0.0 release checklist
+# v1.1.0 release checklist
 
 ## Verified
 

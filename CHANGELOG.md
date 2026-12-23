@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- Added local developer workspaces and project configuration with migration-safe SQLite initialization.
+- Added hashed `lgk_` project credentials with scopes, expiry, revocation and authenticated SDK headers.
+- Added draft/published immutable policy versions and non-mutating policy simulation.
+- Added controlled playground sessions, privacy-preserving gateway telemetry and model registry metadata.
+- Added project-aware review records, local FastAPI/batch integration examples and a Projects & Credentials frontend workspace.
+- Verified 44 backend tests, frontend production build, local examples, bounded runtime smoke and remote CI on the final release commit.
+- Retained explicit limitations: local single-user boundary, no browser screenshots, no Docker execution and no live Gemini request.
+
 ## 1.0.0
 
 - Repaired clean-environment SDK packaging and GitHub Actions installation; `sdk` is now an installable public package.
