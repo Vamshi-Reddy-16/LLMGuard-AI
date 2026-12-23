@@ -29,6 +29,7 @@ Phase 5 — release hardening and documentation.
 - Phase 7D: local `/gateway/v1/inspect` endpoint and typed Python SDK added for prompt, context, document, batch, and model-status calls. Gateway tests pass; it remains advisory and never forwards content externally.
 - Phase 7E: frontend research workspace now displays measured evaluation metrics, dataset version, detector limits, and developer integration examples for the local gateway. Frontend build and backend tests remain passing.
 - Phase 7F: release documentation and optional transformer requirements added. Final browser automation and Docker execution remain unverified because those hosts/tools were unavailable; no screenshots or container claims are made.
+- Phase 8A: official Hugging Face download completed with pinned revision `90c9989b1a342275dd0d1a95aad283c04e075671`; tokenizer and safetensors model load, label mapping `{0: SAFE, 1: INJECTION}`, CPU predictions, cached reuse, and API model status verified. MPS was tested and failed with `Placeholder storage has not been allocated on MPS device`; CPU is the safe validated path.
 
 ## Not yet verified
 

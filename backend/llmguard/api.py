@@ -11,6 +11,7 @@ from .rules import rule_report
 from .providers import GeminiProvider
 from .calibration import decide
 from .gateway import GatewayRequest, inspect as inspect_gateway
+from .transformer import TransformerProvider
 
 DB_PATH = Path("llmguard.sqlite3")
 app = FastAPI(title="LLMGuard AI", version="0.3.0", description="Prompt injection risk analysis; detection is not authorization.")
@@ -48,7 +49,9 @@ def save(kind: str, result: dict) -> str:
 @app.get("/api/health")
 def health(): return {"status": "ok", "offline_detector": True}
 @app.get("/api/v1/models")
-def models(): return {"models": [{"name": "rules", "status": "available"}, {"name": "linear_svm", "status": "available"}, {"name": "distilbert-base-uncased", "status": "not_configured"}]}
+def models():
+    transformer=TransformerProvider().status()
+    return {"models": [{"name": "rules", "status": "available"}, {"name": "linear_svm", "status": "available"}, {"name": transformer.model_name, "status": "available" if transformer.available else "unavailable", "device": transformer.device, "reason": transformer.reason}]}
 @app.get("/api/v1/providers/gemini/status")
 def gemini_status(): return GeminiProvider().status().__dict__
 @app.post("/api/v1/analyze/contextual")
