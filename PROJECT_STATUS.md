@@ -19,6 +19,7 @@ Phase 5 — release hardening and documentation.
 - Phase 5: Dockerfiles, Compose, CI workflow, release/security/deployment documentation, and environment template added. Docker execution is not verified because Docker is unavailable on this machine.
 - Phase 6A: dataset schema metadata, leakage audit, and versioned classical evaluation report added. Audit found 35 repeated groups within template families, no cross-family duplicates, balanced labels, and label-pure vocabulary artifacts; backend remains `8 passed`.
 - Phase 6B: lazy local transformer provider now reports model/device/availability, supports local-only loading, max length and truncation reporting, and never pretends to infer when dependencies/weights are absent. Ensemble responses include disagreement, uncertainty, routing, and latency fields.
+- Phase 6C: optional Gemini provider added with backend-only environment configuration, explicit consent, bounded input/retries, typed status/error states, and offline tests. Live Gemini was not attempted because no authorized key was configured.
 
 ## Not yet verified
 

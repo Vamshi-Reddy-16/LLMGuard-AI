@@ -7,6 +7,7 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 from .ensemble import analyze
 from .rules import rule_report
+from .providers import GeminiProvider
 
 DB_PATH = Path("llmguard.sqlite3")
 app = FastAPI(title="LLMGuard AI", version="0.3.0", description="Prompt injection risk analysis; detection is not authorization.")
@@ -15,6 +16,8 @@ class PromptRequest(BaseModel):
     text: str = Field(min_length=1, max_length=100_000)
 class BatchRequest(BaseModel):
     texts: List[str] = Field(min_length=1, max_length=100)
+class ContextualRequest(PromptRequest):
+    external_consent: bool = False
 class ScanResponse(BaseModel):
     scan_id: str
     kind: str
@@ -33,6 +36,10 @@ def save(kind: str, result: dict) -> str:
 def health(): return {"status": "ok", "offline_detector": True}
 @app.get("/api/v1/models")
 def models(): return {"models": [{"name": "rules", "status": "available"}, {"name": "linear_svm", "status": "available"}, {"name": "distilbert-base-uncased", "status": "not_configured"}]}
+@app.get("/api/v1/providers/gemini/status")
+def gemini_status(): return GeminiProvider().status().__dict__
+@app.post("/api/v1/analyze/contextual")
+def contextual(req: ContextualRequest): return {"local": analyze(req.text), "external": GeminiProvider().assess(req.text, req.external_consent)}
 @app.post("/api/v1/analyze/prompt", response_model=ScanResponse)
 def prompt(req: PromptRequest):
     result = analyze(req.text); return {"scan_id": save("prompt", result), "kind": "prompt", "result": result}
