@@ -149,6 +149,19 @@ def create_organization(request: Request, payload: dict):
 def members(request: Request, organization_id: str):
     require_org_permission(request, organization_id, "membership:manage"); conn = db(); rows = conn.execute("SELECT u.user_id,u.email,u.display_name,m.role,m.status FROM users u JOIN memberships m ON m.user_id=u.user_id WHERE m.organization_id=?", (organization_id,)).fetchall(); conn.close(); return {"members": [{"user_id": x[0], "email": x[1], "display_name": x[2], "role": x[3], "status": x[4]} for x in rows]}
 
+@app.get("/api/v1/organizations/{organization_id}/projects")
+def organization_projects(request: Request, organization_id: str):
+    require_org_permission(request, organization_id, "scan:read"); conn = db(); rows = conn.execute("SELECT project_id FROM projects WHERE organization_id=? AND active=1", (organization_id,)).fetchall(); result = [workspaces.project(conn, row[0]) for row in rows]; conn.close(); return {"projects": result}
+
+@app.post("/api/v1/organizations/{organization_id}/projects", status_code=201)
+def organization_create_project(request: Request, organization_id: str, payload: dict):
+    require_org_permission(request, organization_id, "project:create"); conn = db()
+    try:
+        result = workspaces.create_project(conn, str(payload.get("name", "")), str(payload.get("description", "")), str(payload.get("category", "general_assistant")), str(payload.get("default_policy", "general_assistant")), organization_id)
+        conn.commit(); return result
+    except ValueError as exc: raise HTTPException(422, str(exc))
+    finally: conn.close()
+
 @app.post("/api/v1/organizations/{organization_id}/invitations", status_code=201)
 def invite_member(request: Request, organization_id: str, payload: dict):
     identity = require_org_permission(request, organization_id, "membership:manage"); conn = db()

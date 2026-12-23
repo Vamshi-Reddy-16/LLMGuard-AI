@@ -20,4 +20,6 @@ def test_owner_invitation_is_single_use_and_email_bound(tmp_path, monkeypatch):
     analyst = TestClient(app); analyst_csrf = _register_and_login(analyst, "analyst@example.com", "Analyst")
     accepted = analyst.post("/api/v1/organizations/invitations/accept", json={"token": invitation.json()["local_token"]}, headers={"X-CSRF-Token": analyst_csrf})
     assert accepted.status_code == 200 and accepted.json()["role"] == "analyst"
+    assert analyst.post(f"/api/v1/organizations/{org}/projects", json={"name": "forbidden"}, headers={"X-CSRF-Token": analyst_csrf}).status_code == 403
+    assert owner.post(f"/api/v1/organizations/{org}/projects", json={"name": "authorized"}, headers={"X-CSRF-Token": owner_csrf}).status_code == 201
     assert analyst.post("/api/v1/organizations/invitations/accept", json={"token": invitation.json()["local_token"]}, headers={"X-CSRF-Token": analyst_csrf}).status_code == 403

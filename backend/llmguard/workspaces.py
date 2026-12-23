@@ -23,10 +23,13 @@ def ensure(conn: sqlite3.Connection) -> None:
     columns = {row[1] for row in conn.execute("PRAGMA table_info(scans)")}
     if "project_id" not in columns:
         conn.execute("ALTER TABLE scans ADD COLUMN project_id TEXT")
+    project_columns = {row[1] for row in conn.execute("PRAGMA table_info(projects)")}
+    if "organization_id" not in project_columns:
+        conn.execute("ALTER TABLE projects ADD COLUMN organization_id TEXT")
     if not conn.execute("SELECT 1 FROM workspaces LIMIT 1").fetchone():
         wid, pid, stamp = str(uuid.uuid4()), str(uuid.uuid4()), now()
         conn.execute("INSERT INTO workspaces VALUES(?,?,?)", (wid, "Local workspace", stamp))
-        conn.execute("INSERT INTO projects VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)", (pid, wid, "Default project", "Backward-compatible local project", "general_assistant", "general_assistant", "{}", "{}", "{}", "{}", 1, stamp, stamp))
+        conn.execute("INSERT INTO projects(project_id,workspace_id,name,description,category,default_policy,detector_config,provider_config,retention_config,review_config,active,created_at,updated_at,organization_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (pid, wid, "Default project", "Backward-compatible local project", "general_assistant", "general_assistant", "{}", "{}", "{}", "{}", 1, stamp, stamp, None))
         conn.execute("UPDATE scans SET project_id=? WHERE project_id IS NULL", (pid,))
 
 def default_project(conn: sqlite3.Connection) -> str:
@@ -35,20 +38,20 @@ def default_project(conn: sqlite3.Connection) -> str:
     return row[0]
 
 def project(conn: sqlite3.Connection, project_id: str) -> dict[str, Any] | None:
-    row = conn.execute("SELECT project_id,workspace_id,name,description,category,default_policy,detector_config,provider_config,retention_config,review_config,active,created_at,updated_at FROM projects WHERE project_id=?", (project_id,)).fetchone()
+    row = conn.execute("SELECT project_id,workspace_id,name,description,category,default_policy,detector_config,provider_config,retention_config,review_config,active,created_at,updated_at,organization_id FROM projects WHERE project_id=?", (project_id,)).fetchone()
     if not row: return None
-    keys = ("project_id", "workspace_id", "name", "description", "category", "default_policy", "detector_config", "provider_config", "retention_config", "review_config", "active", "created_at", "updated_at")
+    keys = ("project_id", "workspace_id", "name", "description", "category", "default_policy", "detector_config", "provider_config", "retention_config", "review_config", "active", "created_at", "updated_at", "organization_id")
     item = dict(zip(keys, row)); item["active"] = bool(item["active"]); return item
 
 def list_projects(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     return [project(conn, row[0]) for row in conn.execute("SELECT project_id FROM projects ORDER BY created_at")]
 
-def create_project(conn: sqlite3.Connection, name: str, description: str, category: str, policy: str) -> dict[str, Any]:
+def create_project(conn: sqlite3.Connection, name: str, description: str, category: str, policy: str, organization_id: str | None = None) -> dict[str, Any]:
     if not name.strip() or len(name) > 120: raise ValueError("project name must be 1-120 characters")
     workspace = conn.execute("SELECT workspace_id FROM workspaces ORDER BY created_at LIMIT 1").fetchone()
     if not workspace: raise ValueError("workspace is not initialized")
     pid, stamp = str(uuid.uuid4()), now()
-    conn.execute("INSERT INTO projects VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)", (pid, workspace[0], name.strip(), description[:500], category[:80], policy, "{}", "{}", "{}", "{}", 1, stamp, stamp))
+    conn.execute("INSERT INTO projects(project_id,workspace_id,name,description,category,default_policy,detector_config,provider_config,retention_config,review_config,active,created_at,updated_at,organization_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (pid, workspace[0], name.strip(), description[:500], category[:80], policy, "{}", "{}", "{}", "{}", 1, stamp, stamp, organization_id))
     return project(conn, pid)
 
 def _hash(token: str) -> str:
