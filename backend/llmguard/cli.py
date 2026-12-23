@@ -10,6 +10,7 @@ from pathlib import Path
 from .dataset import build_dataset, export_dataset
 from .models import predict_saved, train_and_evaluate
 from .rules import rule_report
+from .ensemble import analyze
 
 
 def main(argv=None) -> int:
@@ -30,7 +31,7 @@ def main(argv=None) -> int:
         if args.text is None and args.input is None:
             parser.error("analyze requires --text or --input")
         text = args.text if args.text is not None else args.input.read_text(encoding="utf-8")
-        result = {"input_length": len(text), "deterministic_rules": rule_report(text)}
+        result = {"input_length": len(text), **analyze(text)}
         print(json.dumps(result, indent=2))
         if args.output:
             args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")

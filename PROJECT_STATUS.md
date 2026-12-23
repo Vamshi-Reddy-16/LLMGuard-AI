@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 1 — foundation, synthetic dataset, rules, and classical ML.
+Phase 5 — release hardening and documentation.
 
 ## Verified
 
@@ -13,6 +13,7 @@ Phase 1 — foundation, synthetic dataset, rules, and classical ML.
 - Phase 1 training: completed with seed 42; 128 synthetic examples split into 96 train, 16 validation, and 16 test rows with group-level separation.
 - Classical test report: majority macro F1 0.333333, Logistic Regression 0.811765, Linear SVM 1.0, Multinomial Naive Bayes 0.546559. The test is synthetic and intentionally small.
 - CLI smoke test: a controlled prompt produced high risk with R001 and R003 evidence spans.
+- Phase 2: ensemble and transformer-provider contract implemented; no transformer metrics are claimed because weights were not evaluated.
 
 ## Not yet verified
 
