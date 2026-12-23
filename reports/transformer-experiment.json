@@ -1,0 +1,17 @@
+{
+  "model_id": "protectai/deberta-v3-base-prompt-injection-v2",
+  "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+  "status": {
+    "available": true,
+    "model_name": "protectai/deberta-v3-base-prompt-injection-v2",
+    "device": "cpu",
+    "reason": "cached weights available at revision 90c9989b1a342275dd0d1a95aad283c04e075671"
+  },
+  "trained": false,
+  "device": "cpu",
+  "training": "not run",
+  "limitations": [
+    "Fine-tuning is intentionally opt-in and no checkpoint is committed.",
+    "Pretrained inference must not be described as fine-tuning."
+  ]
+}
