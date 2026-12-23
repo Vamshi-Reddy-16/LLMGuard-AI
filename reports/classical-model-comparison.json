@@ -14,8 +14,8 @@
       "recall": 0.75,
       "macro_f1": 0.5465587044534412,
       "mcc": 0.13483997249264842,
-      "mean_latency_ms": 0.023739562499999756,
-      "training_ms": 7.567875000000002
+      "mean_latency_ms": 0.023471375000000405,
+      "training_ms": 2.8295419999999627
     },
     "word_linear_svm": {
       "accuracy": 1.0,
@@ -24,8 +24,8 @@
       "recall": 1.0,
       "macro_f1": 1.0,
       "mcc": 1.0,
-      "mean_latency_ms": 0.019466124999999168,
-      "training_ms": 3.209458000000054
+      "mean_latency_ms": 0.020812500000001732,
+      "training_ms": 1.5893329999999706
     },
     "word_multinomial_nb": {
       "accuracy": 0.5625,
@@ -34,8 +34,8 @@
       "recall": 0.75,
       "macro_f1": 0.5465587044534412,
       "mcc": 0.13483997249264842,
-      "mean_latency_ms": 0.034984374999998125,
-      "training_ms": 1.6691659999999997
+      "mean_latency_ms": 0.02065625000000071,
+      "training_ms": 1.4407499999999906
     },
     "word_complement_nb": {
       "accuracy": 0.5625,
@@ -44,8 +44,8 @@
       "recall": 0.75,
       "macro_f1": 0.5465587044534412,
       "mcc": 0.13483997249264842,
-      "mean_latency_ms": 0.01880468749999864,
-      "training_ms": 1.3550830000000902
+      "mean_latency_ms": 0.020346312499995578,
+      "training_ms": 1.4037909999999876
     },
     "word_sgd": {
       "accuracy": 0.9375,
@@ -54,8 +54,8 @@
       "recall": 1.0,
       "macro_f1": 0.9372549019607843,
       "mcc": 0.8819171036881969,
-      "mean_latency_ms": 0.019557312500001478,
-      "training_ms": 2.2119580000000694
+      "mean_latency_ms": 0.022838562500002157,
+      "training_ms": 2.621042000000018
     },
     "char_logistic": {
       "accuracy": 0.875,
@@ -64,8 +64,8 @@
       "recall": 0.75,
       "macro_f1": 0.873015873015873,
       "mcc": 0.7745966692414834,
-      "mean_latency_ms": 0.055177062500001706,
-      "training_ms": 8.134040999999925
+      "mean_latency_ms": 0.057838499999997295,
+      "training_ms": 9.032750000000034
     },
     "char_linear_svm": {
       "accuracy": 0.875,
@@ -74,8 +74,8 @@
       "recall": 0.75,
       "macro_f1": 0.873015873015873,
       "mcc": 0.7745966692414834,
-      "mean_latency_ms": 0.05184374999999547,
-      "training_ms": 6.722707999999966
+      "mean_latency_ms": 0.055018187499998594,
+      "training_ms": 7.035750000000007
     },
     "char_multinomial_nb": {
       "accuracy": 0.875,
@@ -84,8 +84,8 @@
       "recall": 0.75,
       "macro_f1": 0.873015873015873,
       "mcc": 0.7745966692414834,
-      "mean_latency_ms": 0.053789062499996765,
-      "training_ms": 5.712916999999984
+      "mean_latency_ms": 0.055468749999995626,
+      "training_ms": 5.893417000000012
     },
     "char_complement_nb": {
       "accuracy": 0.875,
@@ -94,8 +94,8 @@
       "recall": 0.75,
       "macro_f1": 0.873015873015873,
       "mcc": 0.7745966692414834,
-      "mean_latency_ms": 0.05383593749999638,
-      "training_ms": 5.709499999999923
+      "mean_latency_ms": 0.05468487499999536,
+      "training_ms": 5.892416999999983
     },
     "char_sgd": {
       "accuracy": 0.875,
@@ -104,8 +104,8 @@
       "recall": 0.75,
       "macro_f1": 0.873015873015873,
       "mcc": 0.7745966692414834,
-      "mean_latency_ms": 0.05515100000000328,
-      "training_ms": 5.913750000000051
+      "mean_latency_ms": 0.05509893750000466,
+      "training_ms": 6.105667000000037
     },
     "combined_logistic": {
       "accuracy": 0.875,
@@ -114,8 +114,8 @@
       "recall": 0.75,
       "macro_f1": 0.873015873015873,
       "mcc": 0.7745966692414834,
-      "mean_latency_ms": 0.07888799999999918,
-      "training_ms": 8.626541000000042
+      "mean_latency_ms": 0.0835208750000066,
+      "training_ms": 9.172624999999934
     },
     "combined_linear_svm": {
       "accuracy": 1.0,
@@ -124,8 +124,8 @@
       "recall": 1.0,
       "macro_f1": 1.0,
       "mcc": 1.0,
-      "mean_latency_ms": 0.07476043750000161,
-      "training_ms": 8.10741599999998
+      "mean_latency_ms": 0.0774765624999979,
+      "training_ms": 8.741332999999907
     },
     "combined_multinomial_nb": {
       "accuracy": 0.875,
@@ -134,8 +134,8 @@
       "recall": 0.75,
       "macro_f1": 0.873015873015873,
       "mcc": 0.7745966692414834,
-      "mean_latency_ms": 0.07706250000000248,
-      "training_ms": 6.943209000000006
+      "mean_latency_ms": 0.0775520624999998,
+      "training_ms": 7.165250000000012
     },
     "combined_complement_nb": {
       "accuracy": 0.875,
@@ -144,8 +144,8 @@
       "recall": 0.75,
       "macro_f1": 0.873015873015873,
       "mcc": 0.7745966692414834,
-      "mean_latency_ms": 0.07731768750000173,
-      "training_ms": 6.989042000000056
+      "mean_latency_ms": 0.07679687500000004,
+      "training_ms": 7.087792000000093
     },
     "combined_sgd": {
       "accuracy": 0.75,
@@ -154,8 +154,8 @@
       "recall": 0.5,
       "macro_f1": 0.7333333333333334,
       "mcc": 0.5773502691896258,
-      "mean_latency_ms": 0.07579950000000113,
-      "training_ms": 7.262125000000008
+      "mean_latency_ms": 0.07816149999999994,
+      "training_ms": 7.274624999999979
     }
   }
 }
