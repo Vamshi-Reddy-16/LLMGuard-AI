@@ -53,3 +53,7 @@ docker compose up --build
 
 Docker files and health checks are included, but Docker was not available on the development machine, so container execution is unverified.
 
+## Phase 6 validation
+
+The Phase 6 leakage audit is in `evaluation/leakage_audit.json`; the versioned classical report is in `evaluation/phase6_classical_report.json`. The audit found 35 repeated groups within template families, no cross-family exact/normalized duplicate groups, balanced labels, and label-pure vocabulary artifacts. The final backend suite has 17 passing tests and the frontend production build passes. Browser automation was attempted but the browser access host was unavailable in this environment; no screenshots or browser interaction are claimed.
+

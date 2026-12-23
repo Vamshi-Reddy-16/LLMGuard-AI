@@ -8,6 +8,7 @@ htmlcov/
 models/*.joblib
 evaluation/generated/
 evaluation/*.joblib
+evaluation/phase6_latency.json
 .env
 uploads/
 *.sqlite3

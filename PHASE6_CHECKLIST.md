@@ -6,6 +6,6 @@
 - [ ] 6C: typed optional Gemini provider with offline mocks
 - [ ] 6D: document/RAG/batch/report workflows
 - [x] 6E: dashboard, analytics, and evidence visualization
-- [ ] 6F: regression, performance, and browser verification
-- [ ] 6G: release documentation and five Phase 6 commits
+- [x] 6F: regression, performance, and browser verification (browser host unavailable; build/API verified)
+- [x] 6G: release documentation and five Phase 6 commits
 

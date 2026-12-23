@@ -1,9 +1,10 @@
 """Small FastAPI application around the offline detector."""
 from __future__ import annotations
-import json, sqlite3, uuid
+import json, sqlite3, uuid, os, time
 from pathlib import Path
 from typing import List, Optional
-from fastapi import FastAPI, File, HTTPException, UploadFile, Query
+from fastapi import FastAPI, File, HTTPException, UploadFile, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .ensemble import analyze
 from .rules import rule_report
@@ -11,6 +12,13 @@ from .providers import GeminiProvider
 
 DB_PATH = Path("llmguard.sqlite3")
 app = FastAPI(title="LLMGuard AI", version="0.3.0", description="Prompt injection risk analysis; detection is not authorization.")
+app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("LLMGUARD_FRONTEND_ORIGIN", "http://localhost:5173")], allow_credentials=False, allow_methods=["GET","POST","DELETE"], allow_headers=["*"])
+
+@app.middleware("http")
+async def request_metadata(request: Request, call_next):
+    request_id=str(uuid.uuid4()); started=time.perf_counter()
+    response=await call_next(request); response.headers["X-Request-ID"]=request_id
+    response.headers["X-Process-Time-Ms"]=str(round((time.perf_counter()-started)*1000,3)); return response
 
 class PromptRequest(BaseModel):
     text: str = Field(min_length=1, max_length=100_000)

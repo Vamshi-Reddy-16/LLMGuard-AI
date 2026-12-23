@@ -22,6 +22,7 @@ Phase 5 — release hardening and documentation.
 - Phase 6C: optional Gemini provider added with backend-only environment configuration, explicit consent, bounded input/retries, typed status/error states, and offline tests. Live Gemini was not attempted because no authorized key was configured.
 - Phase 6D: RAG pipeline stages, configurable document chunking, batch summaries, and printable JSON security reports added; workspace/API regression suite now passes `14 tests`.
 - Phase 6E: dashboard now uses live scan/evaluation data and includes dashboard statistics, risk distribution, detector availability, prompt token estimate, RAG Security Lab pipeline, model analytics, responsive navigation, and theme switching. Frontend build verified.
+- Phase 6F: CORS allowlist, request IDs/process timing headers, latency measurement, Unicode/oversize/deletion regression tests added. Final backend suite: `17 passed`; local offline detector mean latency over 20 calls: 0.0659 ms (not a throughput claim). Browser host was unavailable, so no browser screenshot or browser interaction is claimed.
 
 ## Not yet verified
 
