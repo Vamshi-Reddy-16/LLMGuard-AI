@@ -44,7 +44,7 @@ test('authenticated flagship workflow uses a disposable synthetic account', asyn
 
   await page.getByRole('button', { name: 'Account security' }).click();
   await page.getByRole('button', { name: 'Log out' }).click();
-  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in' }).first()).toBeVisible();
 });
 
 test('mobile navigation remains usable', async ({ page }) => {
