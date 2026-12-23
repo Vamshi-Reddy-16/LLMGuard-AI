@@ -15,7 +15,7 @@ from .gateway import GatewayRequest, inspect as inspect_gateway
 from .transformer import TransformerProvider
 from .policy import PROFILES, evaluate_policy
 from .rag_demo import secure_retrieve
-from . import reviews, workspaces
+from . import reviews, workspaces, policy_lifecycle
 
 DB_PATH = Path("llmguard.sqlite3")
 MAX_DOCUMENT_BYTES = 5_000_000
@@ -64,6 +64,7 @@ def db():
     conn = sqlite3.connect(DB_PATH)
     conn.execute("CREATE TABLE IF NOT EXISTS scans (id TEXT PRIMARY KEY, kind TEXT NOT NULL, result TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)")
     workspaces.ensure(conn)
+    policy_lifecycle.ensure(conn)
     return conn
 def save(kind: str, result: dict) -> str:
     scan_id = str(uuid.uuid4())
@@ -142,6 +143,38 @@ def policy_decision(payload: dict):
     return decide(float(score),bool(payload.get('detector_disagreement',False)))
 @app.get("/api/v1/policies")
 def policies(): return {"policies":[{"policy_id":k,"config":v} for k,v in PROFILES.items()]}
+
+@app.get("/api/v1/projects/{project_id}/policy-versions")
+def policy_versions(project_id: str, policy_id: Optional[str] = None):
+    conn = db()
+    if not workspaces.project(conn, project_id): conn.close(); raise HTTPException(404, "project not found")
+    result = policy_lifecycle.list_versions(conn, project_id, policy_id); conn.close(); return {"versions": result}
+
+@app.post("/api/v1/projects/{project_id}/policy-versions", status_code=201)
+def create_policy_version(project_id: str, payload: dict):
+    conn = db()
+    try:
+        result = policy_lifecycle.create_draft(conn, project_id, str(payload.get("policy_id", "")), dict(payload.get("config", {})))
+        conn.commit(); return result
+    except KeyError as exc: raise HTTPException(404, str(exc))
+    except (ValueError, TypeError) as exc: raise HTTPException(422, str(exc))
+    finally: conn.close()
+
+@app.post("/api/v1/policy-versions/{version_id}/publish")
+def publish_policy_version(version_id: str):
+    conn = db()
+    try: return policy_lifecycle.publish(conn, version_id)
+    except KeyError as exc: raise HTTPException(404, str(exc))
+    except ValueError as exc: raise HTTPException(409, str(exc))
+    finally: conn.close()
+
+@app.post("/api/v1/policy-versions/{version_id}/simulate")
+def simulate_policy_version(version_id: str, payload: dict):
+    conn = db()
+    try: return policy_lifecycle.simulate(conn, version_id, list(payload.get("assessments", [])), str(payload.get("source", "prompt")))
+    except KeyError as exc: raise HTTPException(404, str(exc))
+    except (ValueError, TypeError) as exc: raise HTTPException(422, str(exc))
+    finally: conn.close()
 @app.post("/api/v1/policies/{policy_id}/evaluate")
 def evaluate_policy_endpoint(policy_id: str, payload: dict):
     try: return evaluate_policy(policy_id,payload,payload.get('source','prompt'))

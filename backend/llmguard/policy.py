@@ -22,7 +22,9 @@ def validate_policy(profile: Dict[str,Any])->None:
     if not isinstance(profile['max_chars'],int) or profile['max_chars'] <= 0: raise ValueError('max_chars must be positive')
 def evaluate_policy(policy_id:str, assessment:Dict[str,Any], source:str='prompt')->Dict[str,Any]:
     if policy_id not in PROFILES: raise ValueError('unknown policy profile')
-    profile=PROFILES[policy_id]; validate_policy(profile); score=float(assessment.get('risk_score',0)); available=assessment.get('transformer',{}).get('status')=='available'; rules=[]
+    return evaluate_profile(policy_id, PROFILES[policy_id], assessment, source)
+def evaluate_profile(policy_id:str, profile:Dict[str,Any], assessment:Dict[str,Any], source:str='prompt')->Dict[str,Any]:
+    validate_policy(profile); score=float(assessment.get('risk_score',0)); available=assessment.get('transformer',{}).get('status')=='available'; rules=[]
     if source not in profile['sources']: return PolicyResult(policy_id,profile['version'],'unsupported','unsupported_input','Input source is not allowed by this profile',['source_not_allowed'],'assessment_unavailable').as_dict()
     if assessment.get('input_length',0) > profile['max_chars']: return PolicyResult(policy_id,profile['version'],'abstain','reject_oversized_input','Input exceeds the configured policy limit',['size_limit'],'assessment_unavailable').as_dict()
     if profile['require_transformer'] and not available: return PolicyResult(policy_id,profile['version'],'abstain','abstain_assessment_unavailable','Required detector is unavailable',['required_detector_missing'],'assessment_unavailable').as_dict()
