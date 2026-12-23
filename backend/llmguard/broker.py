@@ -36,7 +36,9 @@ class RedisJobBroker:
         target = url or os.getenv("REDIS_URL")
         if not target:
             raise RuntimeError("REDIS_URL is not configured")
-        self.client = redis.Redis.from_url(target, decode_responses=True, socket_connect_timeout=1, socket_timeout=1)
+        # BLPOP may block for up to 30 seconds; a one-second read timeout makes
+        # an idle healthy worker look failed and causes needless reconnects.
+        self.client = redis.Redis.from_url(target, decode_responses=True, socket_connect_timeout=1, socket_timeout=35)
         self.client.ping()
 
     def publish(self, *, job_id: str, organization_id: str | None, project_id: str, job_type: str, input_sha256: str) -> JobEnvelope:

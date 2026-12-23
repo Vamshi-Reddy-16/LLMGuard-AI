@@ -39,14 +39,15 @@ class Client:
         return self.request("POST", path, payload, headers)[1]
 
 
-def wait_for(url: str, timeout: float = 90) -> dict:
+def wait_for(url: str, timeout: float = 90, parse_json: bool = True) -> dict | str:
     deadline = time.monotonic() + timeout
     last_error = "unavailable"
     while time.monotonic() < deadline:
         try:
             with urllib.request.urlopen(url, timeout=3) as response:
                 if response.status == 200:
-                    return json.loads(response.read().decode())
+                    body = response.read().decode()
+                    return json.loads(body) if parse_json else body
         except Exception as exc:  # bounded readiness polling
             last_error = type(exc).__name__
         time.sleep(2)
@@ -56,7 +57,7 @@ def wait_for(url: str, timeout: float = 90) -> dict:
 def run(api: str = "http://127.0.0.1:8000", frontend: str = "http://127.0.0.1:8080") -> dict:
     print("waiting for backend and frontend", flush=True)
     wait_for(api.rstrip("/") + "/api/health")
-    wait_for(frontend.rstrip("/") + "/")
+    wait_for(frontend.rstrip("/") + "/", parse_json=False)
     client = Client(api)
     suffix = uuid.uuid4().hex[:10]
     email = f"compose-{suffix}@example.invalid"
