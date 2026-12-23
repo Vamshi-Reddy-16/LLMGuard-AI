@@ -16,6 +16,7 @@ from .transformer import TransformerProvider
 from .policy import PROFILES, evaluate_policy
 from .rag_demo import secure_retrieve
 from . import reviews, workspaces, policy_lifecycle
+from .model_registry import entries as model_registry_entries
 
 DB_PATH = Path("llmguard.sqlite3")
 MAX_DOCUMENT_BYTES = 5_000_000
@@ -132,6 +133,10 @@ def models(request: Request):
     if getattr(request.state, "project_auth", None): auth_project(request, "read:models")
     transformer=TransformerProvider().status()
     return {"models": [{"name": "rules", "status": "available"}, {"name": "linear_svm", "status": "available"}, {"name": transformer.model_name, "status": "available" if transformer.available else "unavailable", "device": transformer.device, "reason": transformer.reason}]}
+
+@app.get("/api/v1/model-registry")
+def model_registry():
+    return {"models": model_registry_entries(), "research_metrics_source": "evaluation/external_benchmark_full_report.json"}
 @app.get("/api/v1/providers/gemini/status")
 def gemini_status(): return GeminiProvider().status().__dict__
 @app.post("/api/v1/analyze/contextual")

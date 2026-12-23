@@ -46,6 +46,7 @@ Phase 10 — v1.0 portfolio release.
 - Phase 10H: v1.0.0 release documentation, package version, release checklist, CI badge, and verified/unverified boundary were finalized. Final local gate: backend `37 passed`, frontend `vite build` passed, root SDK import passed, offline training passed, and no credentials were found in tracked files.
 - Phase 11A: local developer workspaces/projects, migration-safe project metadata, project-scoped hashed credentials, scope enforcement, expiry/revocation and project management endpoints added. Backend suite: `39 passed`. The release remains single-user/local-only; membership authentication is not claimed.
 - Phase 11D/11E: controlled comparative playground sessions and project gateway monitoring added. Playground persistence omits raw input; telemetry stores aggregate request status, latency and input length only. Backend suite: `43 passed`.
+- Phase 11H: model registry endpoint added with actual detector revisions, dataset provenance references, supported length, device and availability metadata. No model weights are committed.
 
 ## Not yet verified
 
