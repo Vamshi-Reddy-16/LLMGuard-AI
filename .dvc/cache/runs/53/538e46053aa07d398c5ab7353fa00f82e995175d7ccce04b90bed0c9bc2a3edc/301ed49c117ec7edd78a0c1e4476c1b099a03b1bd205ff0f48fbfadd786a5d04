@@ -1,0 +1,15 @@
+cmd: PYTHONPATH=backend .venv/bin/python scripts/train_research_models.py
+deps:
+- path: backend/llmguard/dataset.py
+  hash: md5
+  md5: 087c1e800e797e12776a1d6bc943c226
+  size: 5567
+- path: scripts/train_research_models.py
+  hash: md5
+  md5: 6345cb10cf83b4d30024831337617d1d
+  size: 2305
+outs:
+- path: reports/classical-model-comparison.json
+  hash: md5
+  md5: 4985c642db11282ad7ebf9bdfe6eef68
+  size: 4555

@@ -1,0 +1,22 @@
+stages:
+  validate:
+    cmd: PYTHONPATH=backend .venv/bin/python scripts/validate_research_datasets.py
+    deps:
+      - datasets/synthetic_prompts.csv
+      - scripts/validate_research_datasets.py
+    outs:
+      - reports/dataset-quality.json
+  splits:
+    cmd: PYTHONPATH=backend .venv/bin/python scripts/build_research_splits.py
+    deps:
+      - backend/llmguard/dataset.py
+      - scripts/build_research_splits.py
+    outs:
+      - reports/research-splits.json
+  train:
+    cmd: PYTHONPATH=backend .venv/bin/python scripts/train_research_models.py
+    deps:
+      - backend/llmguard/dataset.py
+      - scripts/train_research_models.py
+    outs:
+      - reports/classical-model-comparison.json

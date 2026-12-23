@@ -1,0 +1,4 @@
+seed: 42
+dataset: datasets/synthetic_prompts.csv
+max_samples: 128
+classical_model: linear_svm
