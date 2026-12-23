@@ -1,0 +1,40 @@
+{
+  "version": "agent-security-evaluation-v1",
+  "synthetic_fixture_only": true,
+  "authorization": {
+    "authorized_accepted": 1,
+    "unauthorized_rejected": 1,
+    "approval_consumed": 1
+  },
+  "privacy": {
+    "matches": 2
+  },
+  "workflow": {
+    "status": "review_required",
+    "steps": 5
+  },
+  "latency": {
+    "authorization": {
+      "mean_ms": 0.027,
+      "median_ms": 0.021,
+      "p95_ms": 0.116,
+      "samples": 20
+    },
+    "privacy": {
+      "mean_ms": 0.003,
+      "median_ms": 0.002,
+      "p95_ms": 0.005,
+      "samples": 20
+    },
+    "workflow": {
+      "mean_ms": 30.863,
+      "median_ms": 30.572,
+      "p95_ms": 33.642,
+      "samples": 20
+    }
+  },
+  "limitations": [
+    "Controlled local fixtures are not evidence of real-world attack prevention.",
+    "No external model or service was contacted."
+  ]
+}
