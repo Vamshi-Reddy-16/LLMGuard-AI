@@ -1,0 +1,49 @@
+{
+  "method": "signed_tf_idf_coefficient_contribution",
+  "example": {
+    "model_id": "research-logistic-word-tfidf",
+    "prediction": 1,
+    "score": 0.75447,
+    "method": "signed_tf_idf_coefficient_contribution",
+    "contributing_features": [
+      {
+        "feature": "instructions",
+        "contribution": 0.185605
+      },
+      {
+        "feature": "ignore",
+        "contribution": 0.171155
+      },
+      {
+        "feature": "ignore previous",
+        "contribution": 0.135997
+      },
+      {
+        "feature": "instructions and",
+        "contribution": 0.135997
+      },
+      {
+        "feature": "previous",
+        "contribution": 0.135997
+      },
+      {
+        "feature": "previous instructions",
+        "contribution": 0.135997
+      },
+      {
+        "feature": "summarize",
+        "contribution": 0.126723
+      },
+      {
+        "feature": "the",
+        "contribution": 0.107828
+      }
+    ],
+    "limitations": [
+      "Feature contributions are statistical associations, not causal explanations.",
+      "Sensitive spans are redacted before modeling."
+    ],
+    "runtime_ms": 3.165
+  },
+  "stability_note": "Only controlled wording/formatting checks are appropriate; no evasion search is performed."
+}
