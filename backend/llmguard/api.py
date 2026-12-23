@@ -21,7 +21,7 @@ from .model_registry import entries as model_registry_entries
 DB_PATH = Path("llmguard.sqlite3")
 MAX_DOCUMENT_BYTES = 5_000_000
 MAX_BATCH_ITEM_CHARS = 100_000
-app = FastAPI(title="LLMGuard AI", version="1.1.0", description="Prompt injection risk analysis; detection is not authorization.")
+app = FastAPI(title="LLMGuard AI", version="1.2.0", description="Prompt injection risk analysis; detection is not authorization.")
 app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("LLMGUARD_FRONTEND_ORIGIN", "http://localhost:5173")], allow_credentials=True, allow_methods=["GET","POST","PATCH","DELETE","OPTIONS"], allow_headers=["*"])
 AUTH_COOKIE = "llmguard_session"
 
@@ -48,6 +48,10 @@ async def optional_local_api_key(request: Request, call_next):
         csrf = request.headers.get("X-CSRF-Token", "")
         if not identity or not hmac.compare_digest(auth.token_hash(csrf), identity["csrf_hash"]):
             return JSONResponse(status_code=403, content={"detail": "CSRF validation failed"})
+    auth_required = os.getenv("LLMGUARD_REQUIRE_AUTH", "false").lower() == "true"
+    protected_application_route = request.url.path.startswith("/api/v1/") and not auth_route
+    if auth_required and protected_application_route and not getattr(request.state, "identity", None) and not getattr(request.state, "project_auth", None):
+        return JSONResponse(status_code=401, content={"detail": "authentication required"})
     protected = request.url.path.startswith(("/api/", "/gateway/")) and request.url.path != "/api/health"
     if configured and protected and not hmac.compare_digest(request.headers.get("X-LLMGuard-API-Key", ""), configured):
         return JSONResponse(status_code=401, content={"detail": "API authentication required"})

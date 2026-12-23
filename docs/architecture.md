@@ -31,3 +31,5 @@ local project -> scoped lgk credential -> gateway -> rules/classical/DeBERTa
 ```
 
 The project model is single-user and local-only. It is not a substitute for authenticated workspace membership or production tenant isolation.
+
+Phase 12 adds the authenticated boundary: Argon2id user accounts create server sessions; sessions select active organization membership; centralized role permissions guard organization-owned projects, scans, credentials and administrative events. Project API keys remain separate bearer credentials for gateway integrations and never act as browser sessions.

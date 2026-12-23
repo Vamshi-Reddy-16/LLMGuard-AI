@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+- Added Argon2id registration/login, hashed expiring server sessions, HttpOnly cookies, CSRF protection, logout and password-change revocation.
+- Added organizations, roles, memberships, expiring single-use invitations and centralized deny-by-default permissions.
+- Added organization-owned projects/scans, credential ownership checks, cross-tenant regression tests, session management and organization audit events.
+- Added authenticated account UI and the `LLMGUARD_REQUIRE_AUTH` enforcement switch.
+- Verified 50 backend tests, frontend production build and offline transformer smoke.
+- Documented local limitations: no production identity provider, browser screenshots or Docker execution.
+
 ## 1.1.0
 
 - Added local developer workspaces and project configuration with migration-safe SQLite initialization.
