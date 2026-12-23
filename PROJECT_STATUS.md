@@ -2,7 +2,9 @@
 
 ## Current phase
 
-Phase 17 — v1.7 cloud-ready infrastructure release.
+Phase 18 — v1.8 integrated platform release candidate.
+
+Phase 18 release evidence is tracked in [docs/release-readiness-v1.8.md](docs/release-readiness-v1.8.md).
 
 ## Verified
 
@@ -54,12 +56,20 @@ Phase 17 — v1.7 cloud-ready infrastructure release.
 - Phase 12F: server session listing/revocation and organization-scoped administrative audit event read APIs added. Events omit credentials, tokens, passwords and raw content. Backend suite: `50 passed`.
 - Phase 12G/12H: authenticated account UI, organization/project ownership routes, credential authorization, tenant-isolation regression tests and migration documentation added. Backend suite: `50 passed`; frontend production build passes. Full browser authorization QA remains unavailable without Chromium.
 - Phase 12I: v1.2.0 versioning and release notes finalized. Final local suite: `51 passed`, frontend production build passed, auth enforcement toggle tested, credential scan clean. Remote CI verification is pending the release commit.
+- Phase 18A/G: platform integration audit and typed SDK completed. The SDK has correlation IDs, safe error states, bounded idempotent polling helpers, project context and no-secret repr behavior. The audit records actual component boundaries in `docs/platform-integration-audit.md` and `docs/capability-matrix.md`.
+- Phase 18C: Redis-backed job submission now publishes metadata only when `LLMGUARD_JOB_MODE=redis`; an independent `DistributedWorker` consumes the job, retrieves the ephemeral shared-database payload, persists the result and removes the payload. The service integration workflow passed this path on commit `def630e`.
+- Phase 18D: an optional official MCP Python SDK stdio fixture was added. The MCP workflow passed on Python 3.12; the local Python 3.9 environment skips it because the optional SDK requires a newer Python version.
+- Phase 18I/J: local backend suite is `66 passed, 4 skipped`; frontend test/build passes. GitHub verify, ML validation, service integration and container image validation are green on the Phase 18 commits. Version metadata is now `1.8.0`.
 
 ## Not yet verified
 
 - Interactive browser QA and screenshots: Playwright CLI is available, but Chromium is not installed in this environment.
 - Docker execution: Docker is unavailable on the release workstation.
 - Live Gemini request: no authorized key is configured.
+- Full PostgreSQL application persistence: the SQLAlchemy engine/health boundary is verified against a service, but mature API repositories still use SQLite modules.
+- Full Docker Compose runtime: Docker is unavailable on the release workstation; image validation is CI-only.
+- Full authenticated Phase 18 browser workflows: prior local browser smoke exists, but the expanded workflow suite is not claimed as complete.
+- AWS provisioning: not performed and requires explicit authorization.
 
 ## Limitations
 

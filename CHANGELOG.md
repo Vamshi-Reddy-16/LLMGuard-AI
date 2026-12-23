@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.8.0 release candidate
+
+- Added a typed SDK with safe environment configuration, request correlation,
+  structured unavailable/error responses, bounded GET retries and job polling.
+- Added an explicit Redis `job-worker` Compose service and a metadata-only
+  broker contract for independent processing; local execution remains the
+  documented fallback.
+- Added an optional official MCP Python SDK stdio fixture and CI protocol test
+  using safe synthetic local tools; the deterministic application firewall and
+  simulation remain the offline security boundary.
+- Added a platform integration audit, capability matrix and release-readiness
+  evidence record. PostgreSQL application parity, Compose runtime, complete
+  browser workflows and AWS provisioning remain unverified or unperformed.
+
 ## 1.7.0
 
 - Added deployment-readiness diagnostics, cloud architecture decisions and measured local resource observations.

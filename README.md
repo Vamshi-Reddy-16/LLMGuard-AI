@@ -6,7 +6,7 @@ LLMGuard AI is an offline-first research platform for detecting prompt-injection
 
 ## Status
 
-v1.7.0 extends the platform with cloud-ready infrastructure: deployment readiness diagnostics, service-backed PostgreSQL/Redis CI fixtures, safe broker metadata contracts, non-root Docker topology, Terraform AWS modules, gated validation workflows, browser smoke tests, backup verification and cost-aware AWS deployment documentation. See [PROJECT_STATUS.md](PROJECT_STATUS.md), [docs/deployment-readiness.md](docs/deployment-readiness.md), and [docs/cloud-architecture.md](docs/cloud-architecture.md). No detector, model gate, or fixture result is a production security guarantee.
+v1.8.0 integrates the local SDK, a Redis-backed metadata-only job path with an independent worker, and an optional real local MCP protocol fixture. Service-backed PostgreSQL/Redis checks, MCP CI, container image validation and the offline regression suite are verified; full PostgreSQL application persistence, Docker Compose runtime, complete authenticated browser workflows and AWS deployment remain explicitly gated. See [PROJECT_STATUS.md](PROJECT_STATUS.md), [docs/platform-integration-audit.md](docs/platform-integration-audit.md), and [docs/release-readiness-v1.8.md](docs/release-readiness-v1.8.md). No detector, model gate, or fixture result is a production security guarantee.
 
 ## Phase 1 quick start
 
