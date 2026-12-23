@@ -277,12 +277,15 @@ def summary():
     for item in items: levels[item["result"].get("risk_level", "low")]=levels.get(item["result"].get("risk_level", "low"),0)+1
     return {"scan_count": len(items), "risk_distribution": levels, "synthetic_data": True}
 @app.post("/api/v1/scans/{scan_id}/reviews")
-def create_review(scan_id:str, payload:dict):
+def create_review(scan_id:str, payload:dict, request: Request):
     try: scan(scan_id)
     except HTTPException: raise
-    return reviews.create(scan_id,str(payload.get('notes','')))
+    return reviews.create(scan_id,str(payload.get('notes','')),auth_project(request))
 @app.get("/api/v1/reviews")
-def list_reviews(): return {'reviews':reviews.list_reviews()}
+def list_reviews(request: Request):
+    project_id = request.headers.get("X-LLMGuard-Project")
+    items = reviews.list_reviews()
+    return {'reviews':[item for item in items if not project_id or item.get('project_id') == project_id]}
 @app.get("/api/v1/reviews/{review_id}")
 def get_review(review_id:str):
     item=reviews.get(review_id)
