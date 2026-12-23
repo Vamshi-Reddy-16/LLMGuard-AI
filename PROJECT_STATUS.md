@@ -32,6 +32,7 @@ Phase 5 — release hardening and documentation.
 - Phase 8A: official Hugging Face download completed with pinned revision `90c9989b1a342275dd0d1a95aad283c04e075671`; tokenizer and safetensors model load, label mapping `{0: SAFE, 1: INJECTION}`, CPU predictions, cached reuse, and API model status verified. MPS was tested and failed with `Placeholder storage has not been allocated on MPS device`; CPU is the safe validated path.
 - Phase 8B: acquired and evaluated `neuralchemy/prompt-injection-binary` test data at revision `96406c78…` under Apache-2.0. Evaluated 1,000/3,211 rows with seed 42, no normalized overlap with synthetic data, and no external training. Transformer: accuracy `0.945`, balanced accuracy `0.9594`, macro F1 `0.9305`; Linear SVM: `0.638`, `0.7256`, `0.6238`.
 - Phase 8C: calibration diagnostics now compare sigmoid/isotonic, report reliability bins and bootstrap ECE intervals, and keep threshold selection on validation. Corrected test ECE is `0.2695` with bootstrap 95% interval `[0.1589, 0.3977]`; the 16-row test set remains too small for a strong calibration claim.
+- Phase 8D/8E/8F: Gemini environment check found no configured key and no SDK; no live request was made. Playwright CLI package is present but a local browser binary/access host was not available, so browser interactions/screenshots remain unverified. Docker is unavailable. `scripts/healthcheck.py` and `Makefile` commands added.
 
 ## Not yet verified
 

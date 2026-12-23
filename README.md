@@ -61,3 +61,5 @@ The Phase 6 leakage audit is in `evaluation/leakage_audit.json`; the versioned c
 
 The gateway is available at `POST /gateway/v1/inspect`, and the SDK is in `sdk/llmguard_client.py`. Optional local transformer setup uses `requirements-transformer.txt` and `python scripts/setup_transformer.py`; the pinned model is ProtectAI DeBERTa prompt-injection v2. Model weights are not committed. Phase 8 verified the Apache-2.0 `neuralchemy/prompt-injection-binary` test split; measured results are in `evaluation/external_benchmark_report.json`.
 
+Phase 8 runtime status: real transformer inference is verified on CPU using cached ProtectAI weights; Gemini is unavailable without an explicitly configured key; Docker and browser screenshots remain unverified in this environment. Use `make health` to inspect the local setup.
+
