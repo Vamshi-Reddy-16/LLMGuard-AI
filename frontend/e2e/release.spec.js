@@ -16,7 +16,8 @@ test('authenticated flagship workflow uses a disposable synthetic account', asyn
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: /^Sign in/ }).click();
+  await page.getByRole('button', { name: 'Sign in' }).first().click();
+  await page.getByRole('button', { name: /^Sign in/ }).last().click();
   await expect(page.getByText('Signed in as Release Fixture')).toBeVisible();
 
   await page.getByRole('button', { name: 'Projects & credentials' }).click();
