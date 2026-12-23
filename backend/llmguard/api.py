@@ -441,6 +441,14 @@ def demo_agent_workflow(payload:dict,request:Request):
     require_identity(request)
     return SecureWorkflow().run(str(payload.get('query','Summarize the local report')),str(payload.get('context','Local synthetic report: revenue increased 10 percent.')),str(payload.get('scenario','benign')))
 
+@app.get('/api/v1/research/summary')
+def research_summary(request: Request):
+    require_identity(request)
+    def read(name):
+        path=Path('reports')/name
+        return json.loads(path.read_text()) if path.exists() else None
+    return {'baseline':read('research-baseline.json'),'classical':read('classical-model-comparison.json'),'embeddings':read('embedding-evaluation.json'),'robustness':read('robustness-evaluation.json'),'ablation':read('ablation-results.json')}
+
 @app.post("/api/v1/projects", status_code=201)
 def create_project(payload: dict):
     conn = db()
