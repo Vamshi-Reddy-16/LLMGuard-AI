@@ -8,10 +8,10 @@
 - [x] Terraform defaults disable compute and public ingress.
 - [x] Backup and read-only verification workflow added.
 - [x] AWS cost assumptions and cleanup checklist documented.
-- [ ] PostgreSQL application repositories migrated and service-tested end to end.
-- [ ] Redis broker-backed API jobs and worker recovery verified.
-- [ ] Docker image build and Compose runtime verified.
-- [ ] Browser E2E workflow green with screenshots captured.
+- [ ] PostgreSQL application repositories migrated; disposable PostgreSQL transaction fixtures passed in CI.
+- [ ] Redis metadata broker/rate-limit fixtures passed; API job integration and worker recovery remain open.
+- [x] Backend and frontend container image builds passed in GitHub Actions; Compose runtime remains unverified.
+- [x] Local Playwright smoke tests passed with Chromium 134 and sanitized screenshots were captured.
 - [ ] AWS plan reviewed and explicitly authorized.
 - [ ] HTTPS, secrets, managed backups and budget alerts configured.
 

@@ -154,5 +154,10 @@ Implemented and pushed:
 Local Phase 17 evidence: infrastructure audit completed, frontend production
 build passed, backup/restore test passed, and the existing backend suite remains
 the release baseline. PostgreSQL, Redis, Docker, Terraform and browser binaries
-are unavailable on this workstation, so their service-backed CI workflows are
-the required verification path. AWS was not provisioned.
+were initially unavailable on this workstation; the official Terraform binary
+and Chromium were acquired in user-level caches for validation. PostgreSQL and
+Redis service-backed integration, container image builds and Terraform
+validation passed in GitHub Actions. Local Playwright smoke tests passed with
+Chromium 134 and two sanitized screenshots are committed. Docker Compose runtime,
+full authenticated browser workflow coverage and AWS provisioning remain
+unverified/not performed. AWS was not provisioned.

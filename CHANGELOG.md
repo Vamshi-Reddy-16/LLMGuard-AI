@@ -8,6 +8,7 @@
 - Added Terraform AWS networking, security and optional compute modules with secure defaults, no automatic apply, and CI validation.
 - Added Playwright smoke workflows, manual cloud-release validation, SQLite backup/restore integrity tooling, AWS cost assumptions and operations runbooks.
 - No AWS resources were provisioned; Docker, local services and local browser execution remain unverified on the release workstation.
+- Service-backed PostgreSQL/Redis tests, container image builds, Terraform validation and local Chromium smoke tests were subsequently verified; Compose runtime and AWS provisioning remain unperformed.
 
 ## 1.6.0
 
