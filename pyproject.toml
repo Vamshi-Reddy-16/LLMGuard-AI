@@ -18,8 +18,9 @@ dev = ["pytest>=7.4,<9", "pytest-cov>=4,<6"]
 [project.scripts]
 llmguard = "llmguard.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["backend"]
+[tool.setuptools]
+packages = ["llmguard", "sdk"]
+package-dir = {llmguard = "backend/llmguard", sdk = "sdk"}
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
