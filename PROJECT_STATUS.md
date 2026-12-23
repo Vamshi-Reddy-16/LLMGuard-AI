@@ -27,6 +27,7 @@ Phase 5 — release hardening and documentation.
 - Phase 7B: `torch 2.8.0`, `transformers 4.57.6`, `tokenizers`, `safetensors`, and `sentencepiece` installed in the local environment; Apple MPS is detected. The pinned ProtectAI model is Apache-2.0, but weight download was interrupted and no successful transformer prediction is claimed. `scripts/setup_transformer.py` provides the reproducible setup command.
 - Phase 7C: sigmoid calibration, validation-only threshold selection, ECE/Brier/log-loss reporting, and explicit abstain/manual-review policy added. Calibration run: test Brier `0.17394`, test log loss `0.53361`, test ECE `0.29412`; these are synthetic-only.
 - Phase 7D: local `/gateway/v1/inspect` endpoint and typed Python SDK added for prompt, context, document, batch, and model-status calls. Gateway tests pass; it remains advisory and never forwards content externally.
+- Phase 7E: frontend research workspace now displays measured evaluation metrics, dataset version, detector limits, and developer integration examples for the local gateway. Frontend build and backend tests remain passing.
 
 ## Not yet verified
 
