@@ -47,6 +47,7 @@ Phase 10 — v1.0 portfolio release.
 - Phase 11A: local developer workspaces/projects, migration-safe project metadata, project-scoped hashed credentials, scope enforcement, expiry/revocation and project management endpoints added. Backend suite: `39 passed`. The release remains single-user/local-only; membership authentication is not claimed.
 - Phase 11D/11E: controlled comparative playground sessions and project gateway monitoring added. Playground persistence omits raw input; telemetry stores aggregate request status, latency and input length only. Backend suite: `43 passed`.
 - Phase 11H: model registry endpoint added with actual detector revisions, dataset provenance references, supported length, device and availability metadata. No model weights are committed.
+- Phase 11J: full local regression suite passes `44 tests`; frontend production build passes; bounded runtime smoke and all local integration examples ran against FastAPI. Browser automation/screenshots and Docker remain unverified.
 
 ## Not yet verified
 
