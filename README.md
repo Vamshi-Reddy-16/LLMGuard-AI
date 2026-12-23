@@ -45,3 +45,11 @@ PYTHONPATH=backend .venv/bin/uvicorn llmguard.api:app --reload
 
 The API stores scan metadata/results in a local SQLite file for history. Uploaded raw document bytes are not persisted by the scanner. External LLM assessment is not enabled in the offline build.
 
+## Docker
+
+```bash
+docker compose up --build
+```
+
+Docker files and health checks are included, but Docker was not available on the development machine, so container execution is unverified.
+

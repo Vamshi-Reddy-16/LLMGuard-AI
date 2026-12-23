@@ -16,6 +16,7 @@ Phase 5 — release hardening and documentation.
 - Phase 2: ensemble and transformer-provider contract implemented; no transformer metrics are claimed because weights were not evaluated.
 - Phase 3: FastAPI endpoints, SQLite scan history, TXT/PDF scanning, size/type limits, and API tests verified (`8 passed`).
 - Phase 4: responsive React/Vite dashboard with prompt analysis, evidence highlighting, history, settings, theme toggle, loading/error/empty states, and live API integration; production build verified.
+- Phase 5: Dockerfiles, Compose, CI workflow, release/security/deployment documentation, and environment template added. Docker execution is not verified because Docker is unavailable on this machine.
 
 ## Not yet verified
 
