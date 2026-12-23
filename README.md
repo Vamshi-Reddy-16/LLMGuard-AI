@@ -73,3 +73,7 @@ Phase 9 adds deterministic policy profiles, a local secure-RAG demonstration at 
 
 See [docs/release-checklist.md](docs/release-checklist.md) and [docs/model-card.md](docs/model-card.md).
 
+## Phase 11 developer platform
+
+The local workspace layer supports developer projects, hashed project credentials, scoped gateway access, immutable policy drafts/publications, policy simulation, controlled playground sessions and aggregate gateway monitoring. See [workspace architecture](docs/workspace-architecture.md), [API credentials](docs/api-credentials.md), [policy lifecycle](docs/policy-lifecycle.md), [monitoring](docs/monitoring.md), and [integration examples](docs/integration-examples.md).
+
