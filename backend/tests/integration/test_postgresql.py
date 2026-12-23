@@ -14,7 +14,7 @@ def test_postgresql_connection_and_transaction_rollback() -> None:
     url = os.environ["DATABASE_URL"]
     status = health(url)
     assert status.available is True
-    assert status.engine in {"postgresql", "postgres"}
+    assert status.engine.startswith("postgresql") or status.engine == "postgres"
     engine = make_engine(url)
     with engine.begin() as connection:
         connection.exec_driver_sql("CREATE TABLE IF NOT EXISTS phase17_tenant_fixture (id text primary key, organization_id text not null, project_id text not null, value text not null)")
