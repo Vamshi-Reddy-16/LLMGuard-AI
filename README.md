@@ -179,3 +179,11 @@ PostgreSQL/Redis server integration, Docker execution, broker recovery and
 browser automation require environment support not present in this workspace.
 They are documented as unverified rather than represented by placeholder
 metrics.
+
+## Browser evidence
+
+Local Playwright smoke tests passed against FastAPI and Vite with Chromium 134.
+Captured sanitized views: [dashboard](docs/screenshots/phase17-dashboard.png) and
+[prompt scanner](docs/screenshots/phase17-scanner.png). The suite covers the
+scanner shell and a 390px mobile viewport; it is not evidence that every
+authenticated workflow is production-ready.
