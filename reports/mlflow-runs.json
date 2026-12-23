@@ -1,0 +1,16 @@
+{
+  "runs": [
+    {
+      "run_id": "734716a8497f4399b559de40a1cf7c50",
+      "experiment_id": "881656745503826637",
+      "tracking_uri": "file:/Users/kothavamshidharreddy/Documents/ChatGPT/LLMGuard-AI/mlruns"
+    },
+    {
+      "run_id": "13b68ed96e5647dfba44c342e01e2759",
+      "experiment_id": "881656745503826637",
+      "tracking_uri": "file:/Users/kothavamshidharreddy/Documents/ChatGPT/LLMGuard-AI/mlruns"
+    }
+  ],
+  "tracking": "local file-backed MLflow",
+  "raw_text_logged": false
+}

@@ -22,4 +22,5 @@ node_modules/
 dist/
 .dvc/cache/
 .dvc/tmp/
+mlruns/
 
