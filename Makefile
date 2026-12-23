@@ -34,6 +34,10 @@ mlops-smoke:
 	PYTHONPATH=backend .venv/bin/python scripts/mlops_smoke.py
 infrastructure-audit:
 	PYTHONPATH=backend .venv/bin/python scripts/infrastructure_audit.py
+backup-database:
+	PYTHONPATH=backend .venv/bin/python scripts/backup_database.py --destination backups/llmguard-backup.sqlite3
+verify-backup:
+	PYTHONPATH=backend .venv/bin/python scripts/verify_backup.py backups/llmguard-backup.sqlite3
 start-backend:
 	PYTHONPATH=backend .venv/bin/uvicorn llmguard.api:app --reload
 start-frontend:
