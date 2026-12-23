@@ -14,6 +14,7 @@ Phase 5 — release hardening and documentation.
 - Classical test report: majority macro F1 0.333333, Logistic Regression 0.811765, Linear SVM 1.0, Multinomial Naive Bayes 0.546559. The test is synthetic and intentionally small.
 - CLI smoke test: a controlled prompt produced high risk with R001 and R003 evidence spans.
 - Phase 2: ensemble and transformer-provider contract implemented; no transformer metrics are claimed because weights were not evaluated.
+- Phase 3: FastAPI endpoints, SQLite scan history, TXT/PDF scanning, size/type limits, and API tests verified (`8 passed`).
 
 ## Not yet verified
 

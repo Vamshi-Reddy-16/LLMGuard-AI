@@ -1,0 +1,85 @@
+"""Small FastAPI application around the offline detector."""
+from __future__ import annotations
+import json, sqlite3, uuid
+from pathlib import Path
+from typing import List, Optional
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from pydantic import BaseModel, Field
+from .ensemble import analyze
+from .rules import rule_report
+
+DB_PATH = Path("llmguard.sqlite3")
+app = FastAPI(title="LLMGuard AI", version="0.3.0", description="Prompt injection risk analysis; detection is not authorization.")
+
+class PromptRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=100_000)
+class BatchRequest(BaseModel):
+    texts: List[str] = Field(min_length=1, max_length=100)
+class ScanResponse(BaseModel):
+    scan_id: str
+    kind: str
+    result: dict
+
+def db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("CREATE TABLE IF NOT EXISTS scans (id TEXT PRIMARY KEY, kind TEXT NOT NULL, result TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)")
+    return conn
+def save(kind: str, result: dict) -> str:
+    scan_id = str(uuid.uuid4())
+    conn = db(); conn.execute("INSERT INTO scans(id,kind,result) VALUES(?,?,?)", (scan_id, kind, json.dumps(result))); conn.commit(); conn.close()
+    return scan_id
+
+@app.get("/api/health")
+def health(): return {"status": "ok", "offline_detector": True}
+@app.get("/api/v1/models")
+def models(): return {"models": [{"name": "rules", "status": "available"}, {"name": "linear_svm", "status": "available"}, {"name": "distilbert-base-uncased", "status": "not_configured"}]}
+@app.post("/api/v1/analyze/prompt", response_model=ScanResponse)
+def prompt(req: PromptRequest):
+    result = analyze(req.text); return {"scan_id": save("prompt", result), "kind": "prompt", "result": result}
+@app.post("/api/v1/analyze/batch")
+def batch(req: BatchRequest):
+    results = [analyze(text) for text in req.texts]
+    return {"results": [{"scan_id": save("batch", item), "result": item} for item in results]}
+@app.post("/api/v1/analyze/rag-context")
+def rag_context(req: PromptRequest):
+    result = analyze(req.text); result["recommendation"] = "Keep retrieved text in a data-only boundary; do not execute embedded instructions."
+    return {"scan_id": save("rag_context", result), "kind": "rag_context", "result": result}
+@app.post("/api/v1/analyze/document")
+async def document(file: UploadFile = File(...)):
+    if file.content_type not in {"text/plain", "application/pdf"}: raise HTTPException(415, "Only TXT and PDF uploads are supported")
+    data = await file.read(5_000_001)
+    if len(data) > 5_000_000: raise HTTPException(413, "Document exceeds 5 MB limit")
+    if file.content_type == "application/pdf":
+        try:
+            from pypdf import PdfReader
+            import io
+            text = "\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(data)).pages)
+        except Exception as exc: raise HTTPException(422, f"PDF extraction failed: {type(exc).__name__}")
+    else: text = data.decode("utf-8", errors="replace")
+    chunks = [text[i:i+2000] for i in range(0, len(text), 2000)] or [""]
+    findings = [{"chunk_index": i, "result": analyze(chunk)} for i, chunk in enumerate(chunks)]
+    result = {"filename": file.filename, "chunks": findings, "retention": "raw content is not persisted by the API"}
+    return {"scan_id": save("document", result), "kind": "document", "result": result}
+@app.get("/api/v1/scans")
+def scans():
+    conn=db(); rows=conn.execute("SELECT id,kind,result,created_at FROM scans ORDER BY created_at DESC LIMIT 100").fetchall(); conn.close()
+    return {"scans": [{"scan_id": r[0], "kind": r[1], "result": json.loads(r[2]), "created_at": r[3]} for r in rows]}
+@app.get("/api/v1/scans/{scan_id}")
+def scan(scan_id: str):
+    conn=db(); row=conn.execute("SELECT id,kind,result,created_at FROM scans WHERE id=?", (scan_id,)).fetchone(); conn.close()
+    if not row: raise HTTPException(404, "Scan not found")
+    return {"scan_id": row[0], "kind": row[1], "result": json.loads(row[2]), "created_at": row[3]}
+@app.delete("/api/v1/scans/{scan_id}", status_code=204)
+def delete_scan(scan_id: str):
+    conn=db(); cur=conn.execute("DELETE FROM scans WHERE id=?", (scan_id,)); conn.commit(); conn.close()
+    if cur.rowcount == 0: raise HTTPException(404, "Scan not found")
+@app.get("/api/v1/dashboard/summary")
+def summary():
+    items=scans()["scans"]; levels={x:0 for x in ("low","moderate","high","critical")}
+    for item in items: levels[item["result"].get("risk_level", "low")]=levels.get(item["result"].get("risk_level", "low"),0)+1
+    return {"scan_count": len(items), "risk_distribution": levels, "synthetic_data": True}
+@app.get("/api/v1/evaluation")
+def evaluation():
+    path=Path("models/classical_report.json")
+    return json.loads(path.read_text()) if path.exists() else {"status":"unavailable"}
+

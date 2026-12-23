@@ -37,3 +37,11 @@ LLMGuard analyzes text as data. It never follows instructions found in prompts o
 - Phase 4: React security analytics interface.
 - Phase 5: Docker, CI/CD, hardening, and release documentation.
 
+## API
+
+```bash
+PYTHONPATH=backend .venv/bin/uvicorn llmguard.api:app --reload
+```
+
+The API stores scan metadata/results in a local SQLite file for history. Uploaded raw document bytes are not persisted by the scanner. External LLM assessment is not enabled in the offline build.
+
