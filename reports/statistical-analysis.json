@@ -1,0 +1,9 @@
+{
+  "method": "descriptive artifact comparison",
+  "confidence_intervals": "not computed in this run",
+  "paired_tests": "not run because row-level predictions were not stored in the repository artifact",
+  "historical_report": "evaluation/external_benchmark_full_report.json",
+  "limitations": [
+    "No statistical significance claim is made."
+  ]
+}
