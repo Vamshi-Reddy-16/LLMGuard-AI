@@ -25,6 +25,7 @@ Phase 5 — release hardening and documentation.
 - Phase 6F: CORS allowlist, request IDs/process timing headers, latency measurement, Unicode/oversize/deletion regression tests added. Final backend suite: `17 passed`; local offline detector mean latency over 20 calls: 0.0659 ms (not a throughput claim). Browser host was unavailable, so no browser screenshot or browser interaction is claimed.
 - Phase 7A: reproducible public-benchmark acquisition script and explicit unavailable external report added. No external dataset was downloaded or scored because the local Hugging Face client is unavailable and license verification was not completed.
 - Phase 7B: `torch 2.8.0`, `transformers 4.57.6`, `tokenizers`, `safetensors`, and `sentencepiece` installed in the local environment; Apple MPS is detected. The pinned ProtectAI model is Apache-2.0, but weight download was interrupted and no successful transformer prediction is claimed. `scripts/setup_transformer.py` provides the reproducible setup command.
+- Phase 7C: sigmoid calibration, validation-only threshold selection, ECE/Brier/log-loss reporting, and explicit abstain/manual-review policy added. Calibration run: test Brier `0.17394`, test log loss `0.53361`, test ECE `0.29412`; these are synthetic-only.
 
 ## Not yet verified
 

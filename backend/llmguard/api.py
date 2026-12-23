@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from .ensemble import analyze
 from .rules import rule_report
 from .providers import GeminiProvider
+from .calibration import decide
 
 DB_PATH = Path("llmguard.sqlite3")
 app = FastAPI(title="LLMGuard AI", version="0.3.0", description="Prompt injection risk analysis; detection is not authorization.")
@@ -51,6 +52,11 @@ def models(): return {"models": [{"name": "rules", "status": "available"}, {"nam
 def gemini_status(): return GeminiProvider().status().__dict__
 @app.post("/api/v1/analyze/contextual")
 def contextual(req: ContextualRequest): return {"local": analyze(req.text), "external": GeminiProvider().assess(req.text, req.external_consent)}
+@app.post("/api/v1/policy/decision")
+def policy_decision(payload: dict):
+    score=payload.get('risk_score')
+    if not isinstance(score,(int,float)) or not 0 <= score <= 1: raise HTTPException(422,'risk_score must be between 0 and 1')
+    return decide(float(score),bool(payload.get('detector_disagreement',False)))
 @app.post("/api/v1/analyze/prompt", response_model=ScanResponse)
 def prompt(req: PromptRequest):
     result = analyze(req.text); return {"scan_id": save("prompt", result), "kind": "prompt", "result": result}
