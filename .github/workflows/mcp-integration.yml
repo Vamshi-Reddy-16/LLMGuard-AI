@@ -1,0 +1,17 @@
+name: mcp-integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['examples/mcp_real_*.py', 'backend/tests/integration/test_mcp_protocol.py', 'requirements-integration.txt', '.github/workflows/mcp-integration.yml']
+  pull_request:
+    paths: ['examples/mcp_real_*.py', 'backend/tests/integration/test_mcp_protocol.py', 'requirements-integration.txt', '.github/workflows/mcp-integration.yml']
+jobs:
+  local-stdio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements.txt -r requirements-integration.txt
+      - run: PYTHONPATH=backend pytest -q backend/tests/integration/test_mcp_protocol.py
