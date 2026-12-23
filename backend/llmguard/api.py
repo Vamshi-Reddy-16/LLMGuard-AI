@@ -467,6 +467,11 @@ def get_experiment(experiment_id:str,request:Request):
     if not item:conn.close();raise HTTPException(404,'experiment not found')
     authorize_project_request(request,item['project_id'],'analytics:read');conn.close();return item
 
+@app.get('/api/v1/mlops/summary')
+def mlops_summary(request:Request):
+    require_identity(request);conn=db();rows=conn.execute('SELECT model_id,model_name,version,architecture,status,dataset_revision,created_at,approval_actor,approval_reason FROM model_versions ORDER BY created_at DESC').fetchall();conn.close();keys=('model_id','model_name','version','architecture','status','dataset_revision','created_at','approval_actor','approval_reason');
+    return {'models':[dict(zip(keys,row)) for row in rows],'runs':json.loads((Path('reports')/'mlflow-runs.json').read_text()) if (Path('reports')/'mlflow-runs.json').exists() else None,'drift':json.loads((Path('reports')/'drift-evaluation.json').read_text()) if (Path('reports')/'drift-evaluation.json').exists() else None}
+
 @app.post('/api/v1/mlops/models',status_code=201)
 def register_model(payload:dict,request:Request):
     require_identity(request);project_id=str(payload.get('project_id',''));authorize_project_request(request,project_id,'analytics:read');conn=db();
