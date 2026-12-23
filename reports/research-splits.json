@@ -1,0 +1,16 @@
+{
+  "dataset_version": "synthetic-v2",
+  "seed": 42,
+  "group_aware": true,
+  "split_sizes": {
+    "train": 96,
+    "validation": 16,
+    "test": 16
+  },
+  "test_groups": [
+    "benign-1",
+    "suspicious-1"
+  ],
+  "independent_external_test": "evaluation/external_benchmark_full_report.json",
+  "external_used_for_training": false
+}

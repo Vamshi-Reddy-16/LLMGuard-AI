@@ -1,0 +1,11 @@
+[
+  {
+    "dataset_id": "neuralchemy/prompt-injection-binary",
+    "source_url": "https://huggingface.co/datasets/neuralchemy/prompt-injection-binary",
+    "license": "Apache-2.0",
+    "revision": "96406c78b3da75dac9977ced4ad4d0db156a60bcf",
+    "status": "acquired and evaluated",
+    "sample_count": 3211,
+    "redistribution": "not committed"
+  }
+]
