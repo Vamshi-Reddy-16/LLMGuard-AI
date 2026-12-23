@@ -35,6 +35,10 @@ def main() -> int:
     if not python.exists():
         raise SystemExit(f"Virtual-environment interpreter not found: {python}")
     if not args.skip_install:
+        # Python 3.9 distributions can bootstrap an old pip that cannot handle
+        # modern editable-install metadata reliably. The upgrade is scoped to
+        # the new/reused project venv and never touches the system interpreter.
+        run([str(python), "-m", "pip", "install", "--upgrade", "pip", "setuptools", "wheel"])
         run([str(python), "-m", "pip", "install", "-r", "requirements.txt", "-e", "."])
     if not args.skip_frontend:
         npm = "npm.cmd" if os.name == "nt" else "npm"
