@@ -2,15 +2,14 @@
 
 ## Current phase
 
-Phase 19 — v2.0.0 flagship portfolio release candidate.
+Phase 20 — v2.0.0 stable local-first portfolio release.
 
 Phase 18 release evidence is tracked in [docs/release-readiness-v1.8.md](docs/release-readiness-v1.8.md).
 
-Phase 19 adds reproducible setup/doctor/demo commands, a concise evidence-based
-README, architecture diagrams, final capability/release reports, an expanded
-unpublished manuscript and interview preparation material. The release remains
-candidate-only because Docker Compose runtime and the full authenticated
-browser workflow are not verified on this workstation.
+Phase 20 verified Docker Compose runtime and authenticated browser workflows on
+GitHub Actions. The release is stable for the documented local-first scope;
+enterprise PostgreSQL parity, universal MCP interoperability and AWS deployment
+remain outside scope.
 
 ## Verified
 

@@ -1,6 +1,6 @@
 {
-  "release": "2.0.0-rc1",
-  "commit_before_release": "19383f8bfe5d6795cb5f6e41c97239ec7270e065",
+  "release": "2.0.0",
+  "commit_before_release": "3364c4413021cc0eb48e64d0153c247c6cfb5965",
   "local": {
     "backend_regression": {"status": "PASS", "passed": 66, "skipped": 4},
     "frontend_test_and_build": {"status": "PASS", "command": "cd frontend && npm run test && npm run build"},
@@ -12,7 +12,7 @@
     "transformer_smoke": {"status": "PASS", "device": "cpu", "weights_committed": false},
     "credential_scan": {"status": "PASS", "tracked_secret_patterns": 0},
     "doctor": {"status": "PASS", "mode": "diagnostic", "docker": false, "redis": false, "postgres": false, "mcp_python39": false, "transformer_cache": true},
-    "manuscript": {"status": "PASS", "source_verified": true, "pdf": "BLOCKED: pdflatex unavailable"}
+    "manuscript": {"status": "PASS", "source_verified": true, "pdf": "PASS: research-pdf workflow artifact, two pages"}
   },
   "service_or_ci": {
     "postgresql_engine_fixture": "PASS",
@@ -23,10 +23,10 @@
   },
   "blocked_or_partial": {
     "full_postgresql_application_persistence": "BLOCKED: mature route repositories remain SQLite-based",
-    "docker_compose_runtime": "BLOCKED: Docker unavailable locally; no Compose runtime claim",
-    "full_authenticated_browser_workflows": "PARTIAL: prior smoke evidence only",
+    "docker_compose_runtime": "PASS: GitHub Actions compose-runtime run 16",
+    "full_authenticated_browser_workflows": "PASS: GitHub Actions browser-e2e run 15, 4 tests",
     "universal_mcp_interoperability": "NOT APPLICABLE: limited local subset is claimed",
     "aws_deployment": "NOT PERFORMED: requires explicit authorization"
   },
-  "release_gate": "candidate_only_until_documented blocked gates are resolved"
+  "release_gate": "stable_local_first_release"
 }

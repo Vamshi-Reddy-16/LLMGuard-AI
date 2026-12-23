@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "llmguard-ai"
-version = "2.0.0rc1"
+version = "2.0.0"
 description = "Offline-first prompt injection detection and LLM security evaluation toolkit"
 requires-python = ">=3.9"
 dependencies = [

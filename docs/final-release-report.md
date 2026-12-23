@@ -2,10 +2,9 @@
 
 ## Release decision
 
-LLMGuard-AI is a **v2.0.0 release candidate**, not a production certification.
-The local-first gates that are executable on this workstation pass. The final
-tag is intentionally withheld until the complete authenticated browser suite
-and a real Docker Compose runtime are verified.
+LLMGuard-AI is a **v2.0.0 stable local-first portfolio release**, not a
+production certification. The required release gates passed in GitHub Actions
+on the final release commit.
 
 ## What genuinely works
 
@@ -16,6 +15,10 @@ and a real Docker Compose runtime are verified.
 - Typed SDK, research reports, DVC/MLflow/registry helpers and MLOps smoke.
 - Redis-backed metadata-only worker contract in service CI.
 - Optional local MCP stdio fixture in Python 3.12 CI.
+- Docker Compose runtime smoke passed, including Redis-backed independent
+  worker execution, restart health and job result retrieval.
+- Authenticated Playwright release workflow passed with four tests and
+  sanitized screenshot/test artifacts.
 
 ## What was tested
 
@@ -37,8 +40,10 @@ and a real Docker Compose runtime are verified.
 ## What was not deployed
 
 No AWS resources, public service, managed database, managed Redis, or paid API
-was provisioned. Docker Compose was not executed on this workstation. LaTeX was
-not installed, so the manuscript was verified as source Markdown/TeX only.
+was provisioned. Docker Compose and browser execution were performed on
+disposable GitHub Actions runners because Docker and browser tooling are
+unavailable locally. The manuscript compiled successfully as a two-page PDF
+artifact in the `research-pdf` workflow.
 
 ## Release artifacts
 

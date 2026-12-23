@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.0
+
+- Stable local-first release gates verified in GitHub Actions: backend/frontend verification, ML validation, container validation, Docker Compose runtime, and authenticated Playwright workflows.
+- Compose smoke verifies Redis-backed independent worker execution, restart health and persisted job results.
+- The research manuscript compiles to a validated PDF CI artifact.
+- Full PostgreSQL application parity, universal MCP interoperability and AWS deployment remain explicitly out of scope.
+
 ## 2.0.0-rc1
 
 - Added a non-destructive `make setup`, `make doctor`, `make demo`, `make test`,
