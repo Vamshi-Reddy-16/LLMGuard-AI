@@ -35,3 +35,14 @@
 - Phase 7 added benchmark acquisition provenance, optional transformer setup, calibration/policy routing, a local gateway and SDK, research analytics, and developer integration documentation.
 - Phase 8 verified real ProtectAI transformer loading/inference, completed independent benchmark evaluation, added calibration diagnostics, and added health diagnostics/Makefile workflows.
 - Phase 9 added configurable policy traces, local secure RAG, append-only review workflows, expanded SDK examples, full benchmark/latency evaluation, Policy Studio, and Security Review Center.
+# v1.3.0 - Phase 13 infrastructure
+
+- Added tenant boundary audit and authenticated project filtering.
+- Added database health/configuration primitives and safe SQLite transfer.
+- Added optional Redis infrastructure fallbacks and scoped local rate limits.
+- Added tenant-scoped asynchronous jobs and a bounded inference worker.
+- Added protected health diagnostics, redacted structured logs and metrics.
+- Added Infrastructure UI, compose infrastructure profile and bounded load test.
+
+Limitations: PostgreSQL, Redis, Docker, broker-backed distribution and browser
+verification remain environment-dependent and are not claimed as verified here.

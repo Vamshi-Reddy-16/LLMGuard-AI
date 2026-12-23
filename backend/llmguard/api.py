@@ -27,10 +27,10 @@ configure_logging()
 logger = logging.getLogger("llmguard.api")
 inference_worker = InferenceWorker()
 
-DB_PATH = Path("llmguard.sqlite3")
+DB_PATH = Path(os.getenv("LLMGUARD_DB_PATH", "llmguard.sqlite3"))
 MAX_DOCUMENT_BYTES = 5_000_000
 MAX_BATCH_ITEM_CHARS = 100_000
-app = FastAPI(title="LLMGuard AI", version="1.2.0", description="Prompt injection risk analysis; detection is not authorization.")
+app = FastAPI(title="LLMGuard AI", version="1.3.0", description="Prompt injection risk analysis; detection is not authorization.")
 app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("LLMGUARD_FRONTEND_ORIGIN", "http://localhost:5173")], allow_credentials=True, allow_methods=["GET","POST","PATCH","DELETE","OPTIONS"], allow_headers=["*"])
 AUTH_COOKIE = "llmguard_session"
 

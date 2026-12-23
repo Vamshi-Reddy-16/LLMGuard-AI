@@ -79,3 +79,54 @@ The local workspace layer supports developer projects, hashed project credential
 
 Phase 12 adds optional Argon2id accounts, HttpOnly server sessions, CSRF protection, organizations, invitations, centralized RBAC, organization-scoped projects/scans, credential ownership, audit events and an account security view. Set `LLMGUARD_REQUIRE_AUTH=true` to enforce sessions for `/api/v1` routes; retain loopback-only deployment until all desired routes are migrated and reviewed.
 
+# LLMGuard AI
+
+LLMGuard AI is a local-first AI security evaluation platform for inspecting
+prompts and retrieved context as untrusted data. It combines deterministic
+evidence, classical NLP, an optional cached ProtectAI DeBERTa detector, policy
+decisions and auditable review workflows. Detection is advisory and never
+replaces authorization, isolation or tool permissions.
+
+## Phase 13 infrastructure
+
+The v1.3 work adds:
+
+- tenant-filtered legacy scan/review/monitoring access;
+- a SQLAlchemy 2.x database configuration boundary with SQLite as the verified
+  offline engine and an explicit PostgreSQL health/migration path;
+- safe, non-destructive SQLite transfer with count and foreign-key validation;
+- optional Redis cache/rate-limit infrastructure with tested local fallback;
+- tenant-scoped asynchronous jobs with idempotency and bounded local execution;
+- a reusable transformer inference worker contract and readiness diagnostics;
+- redacted structured logs, protected metrics, liveness/readiness endpoints and
+  an Infrastructure workspace;
+- an optional compose profile containing PostgreSQL, Redis and a worker, plus a
+  bounded local load-test harness.
+
+## Quick start
+
+```bash
+PYTHONPATH=backend .venv/bin/uvicorn llmguard.api:app --reload
+cd frontend && npm install && npm run dev
+```
+
+Run backend tests and a production frontend build:
+
+```bash
+PYTHONPATH=backend .venv/bin/python -m pytest -q
+cd frontend && npm run test
+```
+
+See [docs/deployment.md](docs/deployment.md), [docs/distributed-processing.md](docs/distributed-processing.md),
+[docs/observability.md](docs/observability.md) and [docs/database-migrations.md](docs/database-migrations.md)
+for infrastructure modes and limitations.
+
+## Release gates and limitations
+
+The verified local release gates are the 51-test backend suite, the Vite
+production build, SDK-compatible existing API tests, database transfer fixture,
+worker contract fixture, runtime smoke test and bounded HTTP health test.
+PostgreSQL/Redis server integration, Docker execution, broker recovery and
+browser automation require environment support not present in this workspace.
+They are documented as unverified rather than represented by placeholder
+metrics.

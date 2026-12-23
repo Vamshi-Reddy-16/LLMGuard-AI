@@ -65,3 +65,30 @@ Phase 12 — v1.2 authenticated platform release.
 
 The dataset in this portfolio project is synthetic and does not establish real-world security effectiveness. Detection is a risk signal, not authorization or proof of an incident.
 
+# Phase 13 status
+
+Implemented and locally verified:
+
+- tenant-aware filtering for authenticated legacy scan, review, monitoring,
+  playground and project/credential routes;
+- SQLAlchemy database configuration and SQLite health diagnostics;
+- safe SQLite migration/backup utility with measured 441-scan, 39-review,
+  116-review-event fixture transfer and zero foreign-key violations;
+- optional Redis-compatible cache/rate limiter with local fallback;
+- durable job metadata, idempotency, bounded local execution and job API;
+- inference worker lifecycle/batching contract with fixture tests;
+- structured redacted request logging, metrics, readiness and infrastructure
+  health APIs;
+- responsive Infrastructure/job dashboard;
+- compose topology and a local 20-request health smoke test.
+
+Not verified in this environment:
+
+- PostgreSQL integration (no local PostgreSQL service/driver configured);
+- Redis server integration (fallback only);
+- Docker image builds and container startup (Docker unavailable);
+- broker-backed distributed jobs and multi-process worker recovery;
+- browser automation/screenshots.
+
+The default backend suite remains 51 passing tests. These results do not make
+the project production-ready or establish enterprise scalability.

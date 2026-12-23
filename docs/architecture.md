@@ -33,3 +33,24 @@ local project -> scoped lgk credential -> gateway -> rules/classical/DeBERTa
 The project model is single-user and local-only. It is not a substitute for authenticated workspace membership or production tenant isolation.
 
 Phase 12 adds the authenticated boundary: Argon2id user accounts create server sessions; sessions select active organization membership; centralized role permissions guard organization-owned projects, scans, credentials and administrative events. Project API keys remain separate bearer credentials for gateway integrations and never act as browser sessions.
+# Phase 13 infrastructure topology
+
+```text
+Client / React
+      |
+FastAPI gateway -- authentication/RBAC -- policy and tenant checks
+      |                         |
+SQLite offline / SQLAlchemy boundary   bounded local job executor
+      |                         |
+optional PostgreSQL       inference worker (cached DeBERTa, CPU)
+      |
+optional Redis cache/rate limiting -- protected health and metrics
+```
+
+SQLite remains the tested offline persistence path. SQLAlchemy configuration,
+safe transfer tooling and compose services establish an extension boundary for
+PostgreSQL, but PostgreSQL execution is not claimed without a real service.
+Redis is an optimization and coordination dependency; authorization never
+depends on it. Jobs persist tenant metadata and use a single bounded local
+executor by default. The worker contract can later be connected to an outbox
+and broker without moving policy enforcement out of the API boundary.
