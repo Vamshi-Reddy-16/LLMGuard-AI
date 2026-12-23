@@ -3,10 +3,10 @@
   "python": "3.9.6",
   "platform": "macOS-27.3-arm64-arm-64bit",
   "dependencies": {
-    "mlflow": false,
-    "dvc": false,
-    "optuna": false,
-    "sentence_transformers": false
+    "mlflow": true,
+    "dvc": true,
+    "optuna": true,
+    "sentence_transformers": true
   },
   "existing_reports": [
     "evaluation/external_benchmark_full_report.json",

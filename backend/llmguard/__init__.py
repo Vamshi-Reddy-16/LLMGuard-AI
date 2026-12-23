@@ -1,4 +1,4 @@
 """LLMGuard AI offline detection toolkit."""
 
-__version__ = "1.2.0"
+__version__ = "1.6.0"
 

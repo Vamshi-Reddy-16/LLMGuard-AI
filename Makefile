@@ -24,6 +24,14 @@ runtime-smoke:
 	PYTHONPATH=backend .venv/bin/python scripts/runtime_smoke.py
 jobs-smoke:
 	PYTHONPATH=backend .venv/bin/python -c "from llmguard import jobs; print(sorted(jobs.STATES))"
+mlops-health:
+	PYTHONPATH=backend .venv/bin/python scripts/phase16_baseline.py
+mlflow:
+	PYTHONPATH=backend .venv/bin/python scripts/run_mlflow_experiments.py
+evaluate-drift:
+	PYTHONPATH=backend .venv/bin/python scripts/evaluate_drift.py
+mlops-smoke:
+	PYTHONPATH=backend .venv/bin/python scripts/mlops_smoke.py
 start-backend:
 	PYTHONPATH=backend .venv/bin/uvicorn llmguard.api:app --reload
 start-frontend:

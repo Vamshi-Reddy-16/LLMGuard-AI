@@ -6,7 +6,7 @@ LLMGuard AI is an offline-first research platform for detecting prompt-injection
 
 ## Status
 
-v1.5.0 extends the platform with tenant-scoped agent identities, deterministic tool-call authorization, controlled MCP mediation, DLP/context inspection, human approvals, bounded multi-agent traces and a reproducible AI Research Lab. See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [docs/research-paper.md](docs/research-paper.md). No detector or fixture result is a production security guarantee.
+v1.6.0 extends the platform with a reproducible MLOps lifecycle: semantic embedding experiments, row-level benchmark comparisons, DVC-managed local stages, MLflow tracking, bounded Optuna candidate search, governed model promotion and rollback, champion/challenger comparison, and privacy-preserving drift diagnostics. See [PROJECT_STATUS.md](PROJECT_STATUS.md), [docs/mlops-architecture.md](docs/mlops-architecture.md), and [docs/model-governance.md](docs/model-governance.md). No detector, model gate, or fixture result is a production security guarantee.
 
 ## Phase 1 quick start
 
@@ -72,12 +72,38 @@ Phase 9 adds deterministic policy profiles, a local secure-RAG demonstration at 
 - The app is local-first and single-user by default. Detection is advisory; downstream authorization, isolation, tool permissions, retention and human review remain application responsibilities.
 
 See [docs/release-checklist.md](docs/release-checklist.md) and [docs/model-card.md](docs/model-card.md).
+The v1.6 verification record is in [docs/release-v1.6.md](docs/release-v1.6.md).
 
 ## Phase 11 developer platform
 
 The local workspace layer supports developer projects, hashed project credentials, scoped gateway access, immutable policy drafts/publications, policy simulation, controlled playground sessions, project review metadata, model registry metadata and aggregate gateway monitoring. See [workspace architecture](docs/workspace-architecture.md), [API credentials](docs/api-credentials.md), [policy lifecycle](docs/policy-lifecycle.md), [monitoring](docs/monitoring.md), and [integration examples](docs/integration-examples.md).
 
 Phase 12 adds optional Argon2id accounts, HttpOnly server sessions, CSRF protection, organizations, invitations, centralized RBAC, organization-scoped projects/scans, credential ownership, audit events and an account security view. Set `LLMGUARD_REQUIRE_AUTH=true` to enforce sessions for `/api/v1` routes; retain loopback-only deployment until all desired routes are migrated and reviewed.
+
+## Phase 16 MLOps lifecycle
+
+The v1.6 release provides a locally reproducible research-to-model workflow. The
+verified path uses the synthetic-v2 fixture for bounded development experiments,
+the pinned `neuralchemy/prompt-injection-binary` test split for independent
+evaluation, DVC for local dataset stages, MLflow for two recorded experiments,
+Optuna for an eight-trial development search, explicit registry gates, atomic
+champion activation/rollback, and aggregate drift diagnostics. Research
+dependencies are optional and excluded from standard CI.
+
+```bash
+make mlops-health
+make mlflow
+make train-candidate
+make evaluate-drift
+make mlops-smoke
+dvc status
+dvc repro -f
+```
+
+Evidence is stored in the versioned reports directory. MLflow’s local run
+directory and model/data caches are ignored from Git. PostgreSQL, Redis server
+mode, broker-backed workers, Docker and interactive browser QA remain
+environment-dependent and are not claimed as verified by this release.
 
 # LLMGuard AI
 

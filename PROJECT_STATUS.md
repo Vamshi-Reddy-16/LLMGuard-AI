@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 12 — v1.2 authenticated platform release.
+Phase 16 — v1.6 end-to-end MLOps platform release.
 
 ## Verified
 
@@ -109,3 +109,28 @@ explainability, controlled robustness, ablation artifacts, experiment registry
 and Research Lab UI are implemented. Semantic weights and new fine-tuning were
 not acquired, and paired statistical tests were not claimed without row-level
 predictions.
+
+# Phase 16 status
+
+Verified additions include a technical-debt register, pinned MiniLM semantic
+embedding inference, sanitized row-level predictions for the 3,211-row external
+benchmark, bootstrap and paired detector reports, a working local DVC pipeline,
+two MLflow-tracked experiments, an eight-trial bounded Optuna development
+search, governed model candidate/validation/activation transitions, champion-
+challenger comparison with safe rollback, privacy-preserving drift diagnostics,
+MLOps smoke tests, ML validation CI, and an MLOps Command Center using real
+backend reports.
+
+Phase 16 local evidence: backend `63 passed`; frontend production build passed;
+DVC `repro`, `status`, and `dag` completed; two MLflow runs were queried from
+the local tracking store; the semantic encoder produced finite normalized
+384-dimensional embeddings; and the registry/drift smoke workflow passed.
+The external transformer benchmark remains the previously verified
+3,211-row result (accuracy `0.9483`, macro F1 `0.9351`); semantic models were
+measured only on the synthetic fixture and were not substituted for that
+independent result. The bounded Optuna search did not demonstrate a development
+improvement (best validation macro F1 `0.3333`), so no improvement claim is made.
+
+Not verified here: PostgreSQL server integration, Redis server integration,
+broker-backed distributed workers, Docker execution, and interactive browser QA.
+Standard CI does not download research weights or require optional services.

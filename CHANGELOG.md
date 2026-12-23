@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0
+
+- Added a technical-debt audit and reproducible MLOps architecture documentation.
+- Completed pinned MiniLM semantic embedding inference and bounded classifier evaluation on the synthetic research fixture.
+- Added sanitized row-level external benchmark predictions, paired comparison reports, bootstrap intervals and detector-agreement analysis without committing raw benchmark text.
+- Added a working local DVC pipeline, two MLflow-tracked experiments, an eight-trial Optuna development search, explicit model lifecycle gates, champion/challenger comparison, safe rollback and drift diagnostics.
+- Added MLOps summary APIs, smoke tests and a React MLOps Command Center backed by actual reports and registry state.
+- Standard CI remains credential-free and lightweight; large model artifacts, MLflow stores, private data and local DVC caches remain ignored.
+- PostgreSQL/Redis server integration, broker-backed workers, Docker execution and browser QA remain unverified in this environment.
+
 ## 1.2.0
 
 - Added Argon2id registration/login, hashed expiring server sessions, HttpOnly cookies, CSRF protection, logout and password-change revocation.
