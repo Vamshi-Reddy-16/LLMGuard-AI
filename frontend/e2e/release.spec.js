@@ -23,7 +23,7 @@ test('authenticated flagship workflow uses a disposable synthetic account', asyn
   await page.getByRole('button', { name: 'Projects & credentials' }).click();
   await page.getByPlaceholder('Application name').fill('Browser Fixture Project');
   await page.getByRole('button', { name: 'Create', exact: true }).click();
-  await expect(page.getByText('Browser Fixture Project')).toBeVisible();
+  await expect(page.getByText('Browser Fixture Project').first()).toBeVisible();
   await page.screenshot({ path: '../docs/screenshots/dashboard.png', fullPage: true });
 
   await page.getByRole('button', { name: 'Prompt scanner' }).click();
