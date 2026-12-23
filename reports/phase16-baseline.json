@@ -1,0 +1,19 @@
+{
+  "version": "phase16-baseline-v1",
+  "python": "3.9.6",
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "dependencies": {
+    "mlflow": false,
+    "dvc": false,
+    "optuna": false,
+    "sentence_transformers": false
+  },
+  "existing_reports": [
+    "evaluation/external_benchmark_full_report.json",
+    "reports/classical-model-comparison.json"
+  ],
+  "baseline_tests": "60 backend tests and frontend build passed before Phase 16",
+  "limitations": [
+    "PostgreSQL, Redis, Docker and browser automation remain environment dependent."
+  ]
+}
