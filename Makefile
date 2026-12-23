@@ -6,6 +6,8 @@ train:
 	PYTHONPATH=backend .venv/bin/python -m llmguard.cli train
 evaluate-offline:
 	PYTHONPATH=backend .venv/bin/python -m llmguard.evaluation
+evaluate-agents:
+	PYTHONPATH=backend .venv/bin/python scripts/evaluate_agents.py
 health:
 	PYTHONPATH=backend .venv/bin/python scripts/healthcheck.py
 database-health:

@@ -46,3 +46,9 @@
 
 Limitations: PostgreSQL, Redis, Docker, broker-backed distribution and browser
 verification remain environment-dependent and are not claimed as verified here.
+# v1.4.0 - Agentic AI security platform
+
+- Added tenant-scoped agent identities and hashed credentials.
+- Added deterministic tool authorization and local MCP mediation.
+- Added DLP redaction, context provenance and human approvals.
+- Added bounded multi-agent traces, command center UI and agent evaluation.

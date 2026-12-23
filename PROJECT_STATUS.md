@@ -92,3 +92,11 @@ Not verified in this environment:
 
 The default backend suite remains 51 passing tests. These results do not make
 the project production-ready or establish enterprise scalability.
+# Phase 14 status
+
+Verified additions include agent identities, deterministic tool firewall, local
+MCP-compatible simulation, DLP redaction, context provenance, single-use
+approvals, bounded multi-agent workflow traces and Agent Security UI.
+
+MCP is explicitly a local compatibility simulation. PostgreSQL, Redis server
+mode, broker-backed workers, Docker and browser automation remain unverified.
