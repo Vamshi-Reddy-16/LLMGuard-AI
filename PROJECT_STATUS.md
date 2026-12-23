@@ -44,6 +44,7 @@ Phase 10 — v1.0 portfolio release.
 - Phase 10D: transformer loading is now guarded by a process-level lock and uses the pinned Hugging Face revision during local loading. On this machine, the recorded offline run measured cold initialization `1899.4 ms`, warm mean `29.5 ms`, median `29.4 ms`, p95 `30.9 ms` over 20 iterations; these are machine-specific measurements, not throughput claims.
 - Phase 9G: final standard verification completed: backend `31 passed`, frontend production build passed, local SDK examples ran against FastAPI, full external report is committed, and credential/worktree checks are clean. Browser interactive QA and Docker remain unverified because those tools are unavailable.
 - Phase 10H: v1.0.0 release documentation, package version, release checklist, CI badge, and verified/unverified boundary were finalized. Final local gate: backend `37 passed`, frontend `vite build` passed, root SDK import passed, offline training passed, and no credentials were found in tracked files.
+- Phase 11A: local developer workspaces/projects, migration-safe project metadata, project-scoped hashed credentials, scope enforcement, expiry/revocation and project management endpoints added. Backend suite: `39 passed`. The release remains single-user/local-only; membership authentication is not claimed.
 
 ## Not yet verified
 

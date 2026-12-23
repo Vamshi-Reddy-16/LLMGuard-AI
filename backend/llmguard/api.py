@@ -15,7 +15,7 @@ from .gateway import GatewayRequest, inspect as inspect_gateway
 from .transformer import TransformerProvider
 from .policy import PROFILES, evaluate_policy
 from .rag_demo import secure_retrieve
-from . import reviews
+from . import reviews, workspaces
 
 DB_PATH = Path("llmguard.sqlite3")
 MAX_DOCUMENT_BYTES = 5_000_000
@@ -27,6 +27,14 @@ app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("LLMGUARD_FRONTEND_O
 async def optional_local_api_key(request: Request, call_next):
     """Protect API routes when an authorized non-loopback deployment configures a key."""
     configured = os.getenv("LLMGUARD_API_KEY")
+    bearer = request.headers.get("Authorization", "")
+    if bearer.startswith("Bearer "):
+        conn = db()
+        auth = workspaces.authenticate(conn, bearer[7:])
+        conn.close()
+        if not auth:
+            return JSONResponse(status_code=401, content={"detail": "invalid, expired or revoked project credential"})
+        request.state.project_auth = auth
     protected = request.url.path.startswith(("/api/", "/gateway/")) and request.url.path != "/api/health"
     if configured and protected and not hmac.compare_digest(request.headers.get("X-LLMGuard-API-Key", ""), configured):
         return JSONResponse(status_code=401, content={"detail": "API authentication required"})
@@ -55,6 +63,7 @@ class ScanResponse(BaseModel):
 def db():
     conn = sqlite3.connect(DB_PATH)
     conn.execute("CREATE TABLE IF NOT EXISTS scans (id TEXT PRIMARY KEY, kind TEXT NOT NULL, result TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)")
+    workspaces.ensure(conn)
     return conn
 def save(kind: str, result: dict) -> str:
     scan_id = str(uuid.uuid4())
@@ -63,6 +72,60 @@ def save(kind: str, result: dict) -> str:
 
 @app.get("/api/health")
 def health(): return {"status": "ok", "offline_detector": True}
+
+def auth_project(request: Request, required_scope: str | None = None) -> str:
+    auth = getattr(request.state, "project_auth", None)
+    if auth:
+        if required_scope and required_scope not in auth["scopes"]:
+            raise HTTPException(403, "credential scope is not permitted for this operation")
+        return auth["project_id"]
+    project_id = request.headers.get("X-LLMGuard-Project")
+    conn = db()
+    project_id = project_id or workspaces.default_project(conn)
+    if not workspaces.project(conn, project_id):
+        conn.close(); raise HTTPException(404, "project not found")
+    conn.close(); return project_id
+
+@app.get("/api/v1/projects")
+def projects():
+    conn = db(); result = workspaces.list_projects(conn); conn.close(); return {"projects": result}
+
+@app.post("/api/v1/projects", status_code=201)
+def create_project(payload: dict):
+    conn = db()
+    try:
+        result = workspaces.create_project(conn, str(payload.get("name", "")), str(payload.get("description", "")), str(payload.get("category", "general_assistant")), str(payload.get("default_policy", "general_assistant")))
+        conn.commit(); return result
+    except ValueError as exc: raise HTTPException(422, str(exc))
+    finally: conn.close()
+
+@app.get("/api/v1/projects/{project_id}")
+def get_project(project_id: str):
+    conn = db(); result = workspaces.project(conn, project_id); conn.close()
+    if not result: raise HTTPException(404, "project not found")
+    return result
+
+@app.get("/api/v1/projects/{project_id}/credentials")
+def credentials(project_id: str):
+    conn = db()
+    if not workspaces.project(conn, project_id): conn.close(); raise HTTPException(404, "project not found")
+    result = workspaces.list_keys(conn, project_id); conn.close(); return {"credentials": result}
+
+@app.post("/api/v1/projects/{project_id}/credentials", status_code=201)
+def create_credential(project_id: str, payload: dict):
+    conn = db()
+    try:
+        result, token = workspaces.create_key(conn, project_id, str(payload.get("name", "local integration")), list(payload.get("scopes", ["analyze:prompt"])), payload.get("expires_at"))
+        conn.commit(); return {"credential": result, "secret": token, "warning": "Store this secret now; it will not be returned again."}
+    except KeyError as exc: raise HTTPException(404, str(exc))
+    except ValueError as exc: raise HTTPException(422, str(exc))
+    finally: conn.close()
+
+@app.delete("/api/v1/projects/{project_id}/credentials/{key_id}", status_code=204)
+def revoke_credential(project_id: str, key_id: str):
+    conn = db()
+    if not workspaces.revoke(conn, key_id, project_id): conn.close(); raise HTTPException(404, "credential not found or already revoked")
+    conn.close()
 @app.get("/api/v1/models")
 def models():
     transformer=TransformerProvider().status()
@@ -87,7 +150,13 @@ def rag_demo(payload: dict):
     try: return secure_retrieve(str(payload.get('query','')),int(payload.get('top_k',3)),str(payload.get('policy_id','rag_retrieval')))
     except (ValueError,TypeError) as exc: raise HTTPException(422,str(exc))
 @app.post("/gateway/v1/inspect")
-def gateway(req: GatewayRequest):
+def gateway(req: GatewayRequest, request: Request):
+    if req.batch:
+        auth_project(request, "analyze:batch")
+    elif req.retrieved_context is not None:
+        auth_project(request, "analyze:context")
+    else:
+        auth_project(request, "analyze:prompt")
     try: return inspect_gateway(req)
     except ValueError as exc: raise HTTPException(422,str(exc))
 @app.post("/api/v1/analyze/prompt", response_model=ScanResponse)
