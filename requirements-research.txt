@@ -1,4 +1,4 @@
 # Optional research dependencies; not installed by standard CI.
-# sentence-transformers>=3,<4
+# sentence-transformers==2.7.0
 # shap>=0.45,<1
 # matplotlib>=3.8,<4

@@ -1,14 +1,31 @@
 {
   "model_id": "sentence-transformers/all-MiniLM-L6-v2",
-  "status": {
-    "available": false,
-    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
-    "device": "cpu",
-    "reason": "dependency unavailable or weights not explicitly acquired"
-  },
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
   "dataset_version": "synthetic-v2",
   "trained": false,
-  "limitations": [
-    "No embedding weights are downloaded by standard CI."
-  ]
+  "embedding": {
+    "available": true,
+    "dimensions": 384,
+    "finite": true,
+    "generation_ms": 23631.446,
+    "normalized": true
+  },
+  "models": {
+    "logistic": {
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "macro_f1": 1.0,
+      "classifier_latency_ms": 16.074
+    },
+    "linear_svm": {
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "macro_f1": 1.0,
+      "classifier_latency_ms": 6.382
+    }
+  }
 }
