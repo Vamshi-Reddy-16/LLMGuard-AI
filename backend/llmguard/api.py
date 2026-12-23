@@ -228,24 +228,31 @@ def get_project(project_id: str):
     return result
 
 @app.get("/api/v1/projects/{project_id}/credentials")
-def credentials(project_id: str):
+def credentials(project_id: str, request: Request):
     conn = db()
-    if not workspaces.project(conn, project_id): conn.close(); raise HTTPException(404, "project not found")
+    project = workspaces.project(conn, project_id)
+    if not project: conn.close(); raise HTTPException(404, "project not found")
+    if project.get("organization_id"): require_org_permission(request, project["organization_id"], "credential:manage")
     result = workspaces.list_keys(conn, project_id); conn.close(); return {"credentials": result}
 
 @app.post("/api/v1/projects/{project_id}/credentials", status_code=201)
-def create_credential(project_id: str, payload: dict):
+def create_credential(project_id: str, payload: dict, request: Request):
     conn = db()
     try:
-        result, token = workspaces.create_key(conn, project_id, str(payload.get("name", "local integration")), list(payload.get("scopes", ["analyze:prompt"])), payload.get("expires_at"))
+        project = workspaces.project(conn, project_id)
+        if project and project.get("organization_id"): identity = require_org_permission(request, project["organization_id"], "credential:manage")["user_id"]
+        else: identity = getattr(request.state, "identity", {}).get("user_id")
+        result, token = workspaces.create_key(conn, project_id, str(payload.get("name", "local integration")), list(payload.get("scopes", ["analyze:prompt"])), payload.get("expires_at"), identity)
         conn.commit(); return {"credential": result, "secret": token, "warning": "Store this secret now; it will not be returned again."}
     except KeyError as exc: raise HTTPException(404, str(exc))
     except ValueError as exc: raise HTTPException(422, str(exc))
     finally: conn.close()
 
 @app.delete("/api/v1/projects/{project_id}/credentials/{key_id}", status_code=204)
-def revoke_credential(project_id: str, key_id: str):
+def revoke_credential(project_id: str, key_id: str, request: Request):
     conn = db()
+    project = workspaces.project(conn, project_id)
+    if project and project.get("organization_id"): require_org_permission(request, project["organization_id"], "credential:manage")
     if not workspaces.revoke(conn, key_id, project_id): conn.close(); raise HTTPException(404, "credential not found or already revoked")
     conn.close()
 @app.get("/api/v1/models")

@@ -26,6 +26,9 @@ def ensure(conn: sqlite3.Connection) -> None:
     project_columns = {row[1] for row in conn.execute("PRAGMA table_info(projects)")}
     if "organization_id" not in project_columns:
         conn.execute("ALTER TABLE projects ADD COLUMN organization_id TEXT")
+    credential_columns = {row[1] for row in conn.execute("PRAGMA table_info(project_api_keys)")}
+    if "created_by" not in credential_columns:
+        conn.execute("ALTER TABLE project_api_keys ADD COLUMN created_by TEXT")
     if not conn.execute("SELECT 1 FROM workspaces LIMIT 1").fetchone():
         wid, pid, stamp = str(uuid.uuid4()), str(uuid.uuid4()), now()
         conn.execute("INSERT INTO workspaces VALUES(?,?,?)", (wid, "Local workspace", stamp))
@@ -57,16 +60,16 @@ def create_project(conn: sqlite3.Connection, name: str, description: str, catego
 def _hash(token: str) -> str:
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
-def create_key(conn: sqlite3.Connection, project_id: str, name: str, scopes: list[str], expires_at: str | None) -> tuple[dict[str, Any], str]:
+def create_key(conn: sqlite3.Connection, project_id: str, name: str, scopes: list[str], expires_at: str | None, created_by: str | None = None) -> tuple[dict[str, Any], str]:
     if not project(conn, project_id): raise KeyError("project not found")
     if not scopes or any(scope not in SCOPES for scope in scopes): raise ValueError("unsupported credential scope")
     token, kid, stamp = "lgk_" + secrets.token_urlsafe(32), str(uuid.uuid4()), now()
-    scopes = sorted(set(scopes)); conn.execute("INSERT INTO project_api_keys VALUES(?,?,?,?,?,?,?,?,?,?)", (kid, project_id, name[:120], token[:12], _hash(token), ",".join(scopes), expires_at, None, stamp, None))
-    return {"key_id": kid, "project_id": project_id, "name": name[:120], "key_prefix": token[:12], "scopes": scopes, "expires_at": expires_at, "created_at": stamp, "last_used_at": None, "revoked": False}, token
+    scopes = sorted(set(scopes)); conn.execute("INSERT INTO project_api_keys(key_id,project_id,name,key_prefix,key_hash,scopes,expires_at,revoked_at,created_at,last_used_at,created_by) VALUES(?,?,?,?,?,?,?,?,?,?,?)", (kid, project_id, name[:120], token[:12], _hash(token), ",".join(scopes), expires_at, None, stamp, None, created_by))
+    return {"key_id": kid, "project_id": project_id, "name": name[:120], "key_prefix": token[:12], "scopes": scopes, "expires_at": expires_at, "created_at": stamp, "last_used_at": None, "created_by": created_by, "revoked": False}, token
 
 def list_keys(conn: sqlite3.Connection, project_id: str) -> list[dict[str, Any]]:
-    rows = conn.execute("SELECT key_id,project_id,name,key_prefix,scopes,expires_at,revoked_at,created_at,last_used_at FROM project_api_keys WHERE project_id=? ORDER BY created_at DESC", (project_id,)).fetchall()
-    return [{"key_id": r[0], "project_id": r[1], "name": r[2], "key_prefix": r[3], "scopes": r[4].split(","), "expires_at": r[5], "revoked": bool(r[6]), "created_at": r[7], "last_used_at": r[8]} for r in rows]
+    rows = conn.execute("SELECT key_id,project_id,name,key_prefix,scopes,expires_at,revoked_at,created_at,last_used_at,created_by FROM project_api_keys WHERE project_id=? ORDER BY created_at DESC", (project_id,)).fetchall()
+    return [{"key_id": r[0], "project_id": r[1], "name": r[2], "key_prefix": r[3], "scopes": r[4].split(","), "expires_at": r[5], "revoked": bool(r[6]), "created_at": r[7], "last_used_at": r[8], "created_by": r[9]} for r in rows]
 
 def authenticate(conn: sqlite3.Connection, token: str) -> dict[str, Any] | None:
     if not token.startswith("lgk_"): return None
