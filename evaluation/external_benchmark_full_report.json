@@ -35,7 +35,19 @@
       ],
       "roc_auc": 0.5,
       "pr_auc": 0.7480535658673311,
-      "mean_latency_ms": 0.017686364683899114
+      "mean_latency_ms": 0.017686364683899114,
+      "definition": "DummyClassifier fitted on the balanced synthetic training split; this is not the external evaluation-set majority comparator."
+    },
+    "external_evaluation_majority_comparator": {
+      "accuracy": 0.7480535658673311,
+      "balanced_accuracy": 0.5,
+      "precision": 0.7480535658673311,
+      "recall": 1.0,
+      "macro_f1": 0.4282011201627025,
+      "false_positive_rate": 1.0,
+      "false_negative_rate": 0.0,
+      "confusion_matrix": [[0, 809], [0, 2402]],
+      "definition": "Always predicts label 1, the most frequent label in this external evaluation split; descriptive comparator only and not used for training or model selection."
     },
     "logistic_regression": {
       "accuracy": 0.60230457801308,
@@ -168,7 +180,9 @@
           2258
         ]
       ],
-      "review_rate": 0.5263157894736842
+      "raw_detector_disagreement_rate": 0.5263157894736842,
+      "review_rate": null,
+      "review_rate_definition": "Not inferred from aggregate benchmark metrics. Raw detector disagreement is not the same as policy-routed manual review."
     }
   },
   "limitations": [

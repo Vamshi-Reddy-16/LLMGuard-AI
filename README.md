@@ -63,5 +63,5 @@ The gateway is available at `POST /gateway/v1/inspect`, and the SDK is in `sdk/l
 
 Phase 8 runtime status: real transformer inference is verified on CPU using cached ProtectAI weights; Gemini is unavailable without an explicitly configured key; Docker and browser screenshots remain unverified in this environment. Use `make health` to inspect the local setup.
 
-Phase 9 adds deterministic policy profiles, a local secure-RAG demonstration at `POST /api/v1/rag/demo`, append-only review workflows, SDK examples, full external evaluation, Policy Studio, and Security Review Center views. The final standard backend suite has 31 passing tests.
+Phase 9 adds deterministic policy profiles, a local secure-RAG demonstration at `POST /api/v1/rag/demo`, append-only review workflows, SDK examples, full external evaluation, Policy Studio, and Security Review Center views. The final standard backend suite has 32 passing tests. Phase 10 repaired clean-environment SDK packaging and CI installation; the external report now distinguishes the synthetic-trained baseline, the descriptive external majority comparator, and raw detector disagreement.
 

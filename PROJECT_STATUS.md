@@ -39,6 +39,8 @@ Phase 5 — release hardening and documentation.
 - Phase 9D: SDK expanded with RAG, policy, health, review, context-manager, and unavailable-state support. Three local examples ran against the live FastAPI backend; backend tests: `31 passed`.
 - Phase 9E: full 3,211-row independent test split evaluation completed without external training/tuning. Transformer accuracy `0.9483`, macro F1 `0.9351`, mean/median/p95 latency `42.4/32.4/89.5 ms`; rule-or-transformer ensemble accuracy `0.9520`, macro F1 `0.9396`, review disagreement rate `52.6%`.
 - Phase 9F: existing React workspace extended with live Policy Studio and Security Review Center navigation backed by policy/review APIs. Frontend build and backend regression suite pass.
+- Phase 10A: SDK is now included in the installable package; CI installs the project before tests. Clean-environment reproduction passed, and GitHub Actions run `verify#26` is green on commit `9b7b747`.
+- Phase 10C: external benchmark interpretation was corrected. The synthetic-trained majority baseline is distinct from the descriptive external-set majority comparator (always injection, accuracy `0.7481`, FPR `1.0`). The `0.5263` detector disagreement value is no longer labelled as review workload; policy-routed workload remains unmeasured from the aggregate report.
 - Phase 9G: final standard verification completed: backend `31 passed`, frontend production build passed, local SDK examples ran against FastAPI, full external report is committed, and credential/worktree checks are clean. Browser interactive QA and Docker remain unverified because those tools are unavailable.
 
 ## Not yet verified
