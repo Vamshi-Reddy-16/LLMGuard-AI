@@ -87,3 +87,15 @@ def has_permission(conn: sqlite3.Connection, user_id: str, organization_id: str,
 
 def audit(conn: sqlite3.Connection, actor: Optional[str], organization: Optional[str], action: str, outcome: str, request_id: Optional[str], project: Optional[str] = None, target: Optional[str] = None) -> None:
     conn.execute("INSERT INTO audit_events VALUES(?,?,?,?,?,?,?,?,?)", (str(uuid.uuid4()), now(), actor, organization, project, action, target, outcome, request_id)); conn.commit()
+
+def create_invitation(conn: sqlite3.Connection, organization_id: str, email: str, role: str, invited_by: str) -> tuple[dict[str, Any], str]:
+    if role not in ROLES or role == "owner": raise ValueError("invitation role is not allowed")
+    raw = secrets.token_urlsafe(40); iid, stamp = str(uuid.uuid4()), now(); expires = (datetime.now(timezone.utc) + timedelta(hours=48)).isoformat()
+    conn.execute("INSERT INTO invitations VALUES(?,?,?,?,?,?,?,?)", (iid, organization_id, normalize_email(email), role, token_hash(raw), expires, invited_by, None)); conn.commit()
+    return {"invitation_id": iid, "organization_id": organization_id, "email": normalize_email(email), "role": role, "expires_at": expires, "accepted": False}, raw
+
+def accept_invitation(conn: sqlite3.Connection, raw: str, user_id: str, user_email: str) -> dict[str, Any]:
+    row = conn.execute("SELECT invitation_id,organization_id,email,role,expires_at,accepted_at FROM invitations WHERE token_hash=?", (token_hash(raw),)).fetchone()
+    if not row or row[5] or row[4] <= now() or row[2] != normalize_email(user_email): raise PermissionError("invalid or expired invitation")
+    stamp = now(); conn.execute("INSERT OR REPLACE INTO memberships VALUES(?,?,?,?,?,?)", (str(uuid.uuid4()), user_id, row[1], row[3], "active", stamp)); conn.execute("UPDATE invitations SET accepted_at=? WHERE invitation_id=?", (stamp, row[0])); audit(conn, user_id, row[1], "invitation.acceptance", "success", None, target=row[0]); conn.commit()
+    return {"organization_id": row[1], "role": row[3], "invitation_id": row[0]}

@@ -149,6 +149,23 @@ def create_organization(request: Request, payload: dict):
 def members(request: Request, organization_id: str):
     require_org_permission(request, organization_id, "membership:manage"); conn = db(); rows = conn.execute("SELECT u.user_id,u.email,u.display_name,m.role,m.status FROM users u JOIN memberships m ON m.user_id=u.user_id WHERE m.organization_id=?", (organization_id,)).fetchall(); conn.close(); return {"members": [{"user_id": x[0], "email": x[1], "display_name": x[2], "role": x[3], "status": x[4]} for x in rows]}
 
+@app.post("/api/v1/organizations/{organization_id}/invitations", status_code=201)
+def invite_member(request: Request, organization_id: str, payload: dict):
+    identity = require_org_permission(request, organization_id, "membership:manage"); conn = db()
+    try:
+        invitation, token = auth.create_invitation(conn, organization_id, str(payload.get("email", "")), str(payload.get("role", "developer")), identity["user_id"])
+        auth.audit(conn, identity["user_id"], organization_id, "membership.invitation", "success", request.headers.get("X-Request-ID"), target=invitation["invitation_id"])
+        return {"invitation": invitation, "local_token": token, "warning": "Local demonstration token; do not expose it to unauthorized users."}
+    except ValueError as exc: raise HTTPException(422, str(exc))
+    finally: conn.close()
+
+@app.post("/api/v1/organizations/invitations/accept")
+def accept_invitation(request: Request, payload: dict):
+    identity = require_identity(request); conn = db()
+    try: return auth.accept_invitation(conn, str(payload.get("token", "")), identity["user_id"], identity["user"]["email"])
+    except PermissionError as exc: raise HTTPException(403, str(exc))
+    finally: conn.close()
+
 def auth_project(request: Request, required_scope: str | None = None) -> str:
     auth = getattr(request.state, "project_auth", None)
     if auth:
