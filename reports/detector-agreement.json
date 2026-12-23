@@ -1,0 +1,47 @@
+{
+  "rows": 3211,
+  "detectors": [
+    "linear_svm",
+    "logistic_regression",
+    "majority",
+    "multinomial_nb",
+    "transformer"
+  ],
+  "agreement_matrix": {
+    "linear_svm": {
+      "linear_svm": 1.0,
+      "logistic_regression": 0.9436312675179072,
+      "majority": 0.544690127686079,
+      "multinomial_nb": 0.9308626596075988,
+      "transformer": 0.6455932731236375
+    },
+    "logistic_regression": {
+      "linear_svm": 0.9436312675179072,
+      "logistic_regression": 1.0,
+      "majority": 0.5805045157271878,
+      "multinomial_nb": 0.9753970725630645,
+      "transformer": 0.6041731547804422
+    },
+    "majority": {
+      "linear_svm": 0.544690127686079,
+      "logistic_regression": 0.5805045157271878,
+      "majority": 1.0,
+      "multinomial_nb": 0.601370289629399,
+      "transformer": 0.29741513547181564
+    },
+    "multinomial_nb": {
+      "linear_svm": 0.9308626596075988,
+      "logistic_regression": 0.9753970725630645,
+      "majority": 0.601370289629399,
+      "multinomial_nb": 1.0,
+      "transformer": 0.592650264715042
+    },
+    "transformer": {
+      "linear_svm": 0.6455932731236375,
+      "logistic_regression": 0.6041731547804422,
+      "majority": 0.29741513547181564,
+      "multinomial_nb": 0.592650264715042,
+      "transformer": 1.0
+    }
+  }
+}

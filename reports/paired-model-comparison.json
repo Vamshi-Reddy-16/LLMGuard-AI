@@ -1,0 +1,70 @@
+{
+  "rows": 3211,
+  "metrics": {
+    "linear_svm": {
+      "accuracy": 0.6437246963562753,
+      "macro_f1": 0.6283546766770753,
+      "accuracy_bootstrap_95": {
+        "estimate": 0.6437246963562753,
+        "lower": 0.6272189349112426,
+        "upper": 0.660853316723762,
+        "samples": 1000
+      }
+    },
+    "logistic_regression": {
+      "accuracy": 0.60230457801308,
+      "macro_f1": 0.5908177334631797,
+      "accuracy_bootstrap_95": {
+        "estimate": 0.60230457801308,
+        "lower": 0.5851759576455933,
+        "upper": 0.6197446278417938,
+        "samples": 1000
+      }
+    },
+    "majority": {
+      "accuracy": 0.25194643413266893,
+      "macro_f1": 0.20124378109452737,
+      "accuracy_bootstrap_95": {
+        "estimate": 0.25194643413266893,
+        "lower": 0.23793210837745252,
+        "upper": 0.26720647773279355,
+        "samples": 1000
+      }
+    },
+    "multinomial_nb": {
+      "accuracy": 0.5901588290252258,
+      "macro_f1": 0.5811467902639393,
+      "accuracy_bootstrap_95": {
+        "estimate": 0.5901588290252258,
+        "lower": 0.572407349735285,
+        "upper": 0.6079103083151666,
+        "samples": 1000
+      }
+    },
+    "transformer": {
+      "accuracy": 0.9483027094363127,
+      "macro_f1": 0.93512903945033,
+      "accuracy_bootstrap_95": {
+        "estimate": 0.9483027094363127,
+        "lower": 0.9402055434444099,
+        "upper": 0.9554655870445344,
+        "samples": 1000
+      }
+    }
+  },
+  "comparisons": {
+    "transformer_vs_linear_svm": {
+      "discordant_left_wrong_right_correct": 80,
+      "discordant_left_correct_right_wrong": 1058,
+      "mcnemar_chi_square_cc": 838.7776801405976,
+      "interpretation": "descriptive paired comparison; no significance threshold claim"
+    },
+    "transformer_vs_logistic_regression": {
+      "discordant_left_wrong_right_correct": 80,
+      "discordant_left_correct_right_wrong": 1191,
+      "mcnemar_chi_square_cc": 969.3941778127459,
+      "interpretation": "descriptive paired comparison; no significance threshold claim"
+    }
+  },
+  "raw_text_included": false
+}

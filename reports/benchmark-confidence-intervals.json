@@ -1,0 +1,36 @@
+{
+  "rows": 3211,
+  "intervals": {
+    "linear_svm": {
+      "estimate": 0.6437246963562753,
+      "lower": 0.6272189349112426,
+      "upper": 0.660853316723762,
+      "samples": 1000
+    },
+    "logistic_regression": {
+      "estimate": 0.60230457801308,
+      "lower": 0.5851759576455933,
+      "upper": 0.6197446278417938,
+      "samples": 1000
+    },
+    "majority": {
+      "estimate": 0.25194643413266893,
+      "lower": 0.23793210837745252,
+      "upper": 0.26720647773279355,
+      "samples": 1000
+    },
+    "multinomial_nb": {
+      "estimate": 0.5901588290252258,
+      "lower": 0.572407349735285,
+      "upper": 0.6079103083151666,
+      "samples": 1000
+    },
+    "transformer": {
+      "estimate": 0.9483027094363127,
+      "lower": 0.9402055434444099,
+      "upper": 0.9554655870445344,
+      "samples": 1000
+    }
+  },
+  "method": "nonparametric bootstrap over sanitized row predictions"
+}
