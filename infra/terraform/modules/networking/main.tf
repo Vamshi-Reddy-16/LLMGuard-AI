@@ -34,7 +34,10 @@ resource "aws_subnet" "private" {
 
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.this.id
-  route { cidr_block = "0.0.0.0/0" gateway_id = aws_internet_gateway.this.id }
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.this.id
+  }
   tags = merge(var.tags, { Name = "${var.name}-public-routes" })
 }
 
@@ -43,5 +46,9 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-output "vpc_id" { value = aws_vpc.this.id }
-output "private_subnet_id" { value = aws_subnet.private.id }
+output "vpc_id" {
+  value = aws_vpc.this.id
+}
+output "private_subnet_id" {
+  value = aws_subnet.private.id
+}

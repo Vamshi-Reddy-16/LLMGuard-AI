@@ -7,7 +7,12 @@ resource "aws_security_group" "application" {
   name        = "${var.name}-application"
   description = "LLMGuard application; databases and Redis are not public"
   vpc_id      = var.vpc_id
-  egress { from_port = 0 to_port = 0 protocol = "-1" cidr_blocks = ["0.0.0.0/0"] }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
   tags = var.tags
 }
 
@@ -20,4 +25,6 @@ resource "aws_vpc_security_group_ingress_rule" "https" {
   ip_protocol       = "tcp"
 }
 
-output "application_security_group_id" { value = aws_security_group.application.id }
+output "application_security_group_id" {
+  value = aws_security_group.application.id
+}

@@ -42,7 +42,18 @@ module "compute" {
   tags              = var.tags
 }
 
-output "vpc_id" { value = module.networking.vpc_id }
-output "private_subnet_id" { value = module.networking.private_subnet_id }
-output "application_security_group_id" { value = module.security.application_security_group_id }
-output "compute_instance_id" { value = module.compute.instance_id }
+output "vpc_id" {
+  value = module.networking.vpc_id
+}
+
+output "private_subnet_id" {
+  value = module.networking.private_subnet_id
+}
+
+output "application_security_group_id" {
+  value = module.security.application_security_group_id
+}
+
+output "compute_instance_id" {
+  value = module.compute.instance_id
+}

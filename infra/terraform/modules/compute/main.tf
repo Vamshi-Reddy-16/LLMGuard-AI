@@ -23,4 +23,6 @@ resource "aws_instance" "this" {
   tags = merge(var.tags, { Name = var.name })
 }
 
-output "instance_id" { value = try(aws_instance.this[0].id, null) }
+output "instance_id" {
+  value = try(aws_instance.this[0].id, null)
+}
