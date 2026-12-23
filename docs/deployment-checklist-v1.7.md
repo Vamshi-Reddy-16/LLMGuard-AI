@@ -17,3 +17,6 @@
 
 The unchecked items are intentional release limitations, not silently passing
 features. No public deployment is claimed.
+
+Final release verification is recorded on the pushed v1.7 release head after
+local tests, service-backed CI and browser smoke evidence were reviewed.
