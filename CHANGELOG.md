@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0-rc1
+
+- Added a non-destructive `make setup`, `make doctor`, `make demo`, `make test`,
+  `make dev` and `make stop` developer workflow.
+- Added final repository audit, capability matrix, release validation report,
+  architecture diagrams and troubleshooting documentation.
+- Reorganized the README around verified capabilities, benchmark provenance,
+  SDK usage, security boundaries and limitations.
+- Added an expanded unpublished technical manuscript and interview/demo
+  preparation material based only on measured repository evidence.
+- Kept the release as a candidate: no AWS resources were provisioned, Docker
+  Compose runtime was not executed locally, and full authenticated browser QA
+  remains incomplete.
+
 ## 1.8.0 release candidate
 
 - Added a typed SDK with safe environment configuration, request correlation,
