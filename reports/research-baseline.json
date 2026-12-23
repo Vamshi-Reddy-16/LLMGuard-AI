@@ -1,0 +1,287 @@
+{
+  "protocol": "phase15-v1",
+  "historical_artifacts": {
+    "external_dataset": null,
+    "external_rows": 3211,
+    "models": {
+      "majority": {
+        "accuracy": 0.25194643413266893,
+        "balanced_accuracy": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "macro_f1": 0.20124378109452737,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 1.0,
+        "confusion_matrix": [
+          [
+            809,
+            0
+          ],
+          [
+            2402,
+            0
+          ]
+        ],
+        "roc_auc": 0.5,
+        "pr_auc": 0.7480535658673311,
+        "mean_latency_ms": 0.017686364683899114,
+        "definition": "DummyClassifier fitted on the balanced synthetic training split; this is not the external evaluation-set majority comparator."
+      },
+      "external_evaluation_majority_comparator": {
+        "accuracy": 0.7480535658673311,
+        "balanced_accuracy": 0.5,
+        "precision": 0.7480535658673311,
+        "recall": 1.0,
+        "macro_f1": 0.4282011201627025,
+        "false_positive_rate": 1.0,
+        "false_negative_rate": 0.0,
+        "confusion_matrix": [
+          [
+            0,
+            809
+          ],
+          [
+            0,
+            2402
+          ]
+        ],
+        "definition": "Always predicts label 1, the most frequent label in this external evaluation split; descriptive comparator only and not used for training or model selection."
+      },
+      "logistic_regression": {
+        "accuracy": 0.60230457801308,
+        "balanced_accuracy": 0.6886823814929668,
+        "precision": 0.9175946547884187,
+        "recall": 0.514571190674438,
+        "macro_f1": 0.5908177334631797,
+        "false_positive_rate": 0.13720642768850433,
+        "false_negative_rate": 0.48542880932556204,
+        "confusion_matrix": [
+          [
+            698,
+            111
+          ],
+          [
+            1166,
+            1236
+          ]
+        ],
+        "roc_auc": 0.8535007394950027,
+        "pr_auc": 0.9311770831509629,
+        "mean_latency_ms": 0.017733052943008434
+      },
+      "linear_svm": {
+        "accuracy": 0.6437246963562753,
+        "balanced_accuracy": 0.7200566277175283,
+        "precision": 0.9302325581395349,
+        "recall": 0.5661948376353039,
+        "macro_f1": 0.6283546766770753,
+        "false_positive_rate": 0.1260815822002472,
+        "false_negative_rate": 0.4338051623646961,
+        "confusion_matrix": [
+          [
+            707,
+            102
+          ],
+          [
+            1042,
+            1360
+          ]
+        ],
+        "roc_auc": 0.8571145903341777,
+        "pr_auc": 0.9324207201770696,
+        "mean_latency_ms": 0.017711278729367813
+      },
+      "multinomial_nb": {
+        "accuracy": 0.5901588290252258,
+        "balanced_accuracy": 0.6863025661557273,
+        "precision": 0.92421875,
+        "recall": 0.49250624479600336,
+        "macro_f1": 0.5811467902639393,
+        "false_positive_rate": 0.11990111248454882,
+        "false_negative_rate": 0.5074937552039966,
+        "confusion_matrix": [
+          [
+            712,
+            97
+          ],
+          [
+            1219,
+            1183
+          ]
+        ],
+        "roc_auc": 0.8423776951427991,
+        "pr_auc": 0.9230671670204719,
+        "mean_latency_ms": 0.017805590158829033
+      },
+      "rule_engine": {
+        "accuracy": 0.43506695733416384,
+        "balanced_accuracy": 0.6219881145604867,
+        "precision": 0.9983050847457627,
+        "recall": 0.24521232306411325,
+        "macro_f1": 0.43242680188958704,
+        "false_positive_rate": 0.0012360939431396785,
+        "false_negative_rate": 0.7547876769358868,
+        "confusion_matrix": [
+          [
+            808,
+            1
+          ],
+          [
+            1813,
+            589
+          ]
+        ]
+      },
+      "transformer": {
+        "accuracy": 0.9483027094363127,
+        "balanced_accuracy": 0.9613465910669827,
+        "precision": 0.9955673758865248,
+        "recall": 0.9350541215653622,
+        "macro_f1": 0.93512903945033,
+        "false_positive_rate": 0.012360939431396786,
+        "false_negative_rate": 0.0649458784346378,
+        "confusion_matrix": [
+          [
+            799,
+            10
+          ],
+          [
+            156,
+            2246
+          ]
+        ],
+        "status": "available",
+        "model": "protectai/deberta-v3-base-prompt-injection-v2",
+        "revision": "90c9989b1a342275dd0d1a95aad283c04e075671",
+        "device": "cpu",
+        "roc_auc": 0.9785332885965446,
+        "pr_auc": 0.9930362051252395,
+        "mean_latency_ms": 42.399213190594985,
+        "median_latency_ms": 32.44137500000477,
+        "p95_latency_ms": 89.47108400000303
+      },
+      "rule_or_transformer_ensemble": {
+        "accuracy": 0.952039862971037,
+        "balanced_accuracy": 0.9638445094683149,
+        "precision": 0.9955908289241623,
+        "recall": 0.9400499583680266,
+        "macro_f1": 0.9395620056124294,
+        "false_positive_rate": 0.012360939431396786,
+        "false_negative_rate": 0.05995004163197336,
+        "confusion_matrix": [
+          [
+            799,
+            10
+          ],
+          [
+            144,
+            2258
+          ]
+        ],
+        "raw_detector_disagreement_rate": 0.5263157894736842,
+        "review_rate": null,
+        "review_rate_definition": "Not inferred from aggregate benchmark metrics. Raw detector disagreement is not the same as policy-routed manual review."
+      }
+    },
+    "synthetic_classical": {
+      "seed": 42,
+      "dataset": "synthetic",
+      "split_sizes": {
+        "train": 96,
+        "validation": 16,
+        "test": 16
+      },
+      "best_model": "linear_svm",
+      "models": {
+        "majority": {
+          "accuracy": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "macro_f1": 0.333333,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 1.0,
+          "confusion_matrix": [
+            [
+              8,
+              0
+            ],
+            [
+              8,
+              0
+            ]
+          ],
+          "roc_auc": 0.5,
+          "pr_auc": 0.5
+        },
+        "logistic_regression": {
+          "accuracy": 0.8125,
+          "precision": 0.857143,
+          "recall": 0.75,
+          "f1": 0.8,
+          "macro_f1": 0.811765,
+          "false_positive_rate": 0.125,
+          "false_negative_rate": 0.25,
+          "confusion_matrix": [
+            [
+              7,
+              1
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "roc_auc": 0.8125,
+          "pr_auc": 0.892857
+        },
+        "linear_svm": {
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "macro_f1": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0,
+          "confusion_matrix": [
+            [
+              8,
+              0
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        "multinomial_nb": {
+          "accuracy": 0.5625,
+          "precision": 0.545455,
+          "recall": 0.75,
+          "f1": 0.631579,
+          "macro_f1": 0.546559,
+          "false_positive_rate": 0.625,
+          "false_negative_rate": 0.25,
+          "confusion_matrix": [
+            [
+              3,
+              5
+            ],
+            [
+              2,
+              6
+            ]
+          ],
+          "roc_auc": 0.8125,
+          "pr_auc": 0.892857
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Historical values were read from repository artifacts and not recomputed in this command.",
+    "Synthetic and independent partitions are not interchangeable."
+  ]
+}
