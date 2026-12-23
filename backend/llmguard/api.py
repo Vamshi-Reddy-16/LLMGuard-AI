@@ -25,6 +25,7 @@ from .tool_firewall import ToolFirewall
 from .dlp import inspect as inspect_sensitive
 from . import context_security
 from . import approvals
+from .multi_agent import SecureWorkflow
 from .logging_utils import configure_logging
 
 configure_logging()
@@ -434,6 +435,11 @@ def approval_decision(approval_id:str,payload:dict,request:Request):
     try:return approvals.transition(conn,approval_id,str(payload.get('status','')),identity['user_id'],str(payload.get('rationale','')))
     except (KeyError,ValueError) as exc:raise HTTPException(409,str(exc))
     finally:conn.close()
+
+@app.post('/api/v1/agent-workflows/demo')
+def demo_agent_workflow(payload:dict,request:Request):
+    require_identity(request)
+    return SecureWorkflow().run(str(payload.get('query','Summarize the local report')),str(payload.get('context','Local synthetic report: revenue increased 10 percent.')),str(payload.get('scenario','benign')))
 
 @app.post("/api/v1/projects", status_code=201)
 def create_project(payload: dict):
