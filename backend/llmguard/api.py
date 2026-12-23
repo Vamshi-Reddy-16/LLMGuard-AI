@@ -23,6 +23,7 @@ from . import infra, metrics
 from .inference_worker import InferenceWorker
 from .tool_firewall import ToolFirewall
 from .dlp import inspect as inspect_sensitive
+from . import context_security
 from .logging_utils import configure_logging
 
 configure_logging()
@@ -106,6 +107,7 @@ def db():
     jobs.ensure(conn)
     agents.ensure(conn)
     ToolFirewall(conn).ensure()
+    context_security.ensure(conn)
     return conn
 def save(kind: str, result: dict, project_id: Optional[str] = None) -> str:
     scan_id = str(uuid.uuid4())
@@ -403,6 +405,18 @@ def privacy_inspect(payload: dict, request: Request):
     require_identity(request)
     try: return inspect_sensitive(str(payload.get('text','')))
     except ValueError as exc: raise HTTPException(422,str(exc))
+
+@app.post('/api/v1/context/propose',status_code=201)
+def propose_context(payload: dict, request: Request):
+    identity=require_identity(request); project_id=str(payload.get('project_id','')); authorize_project_request(request,project_id,'scan:run');conn=db(); project=conn.execute('SELECT organization_id FROM projects WHERE project_id=?',(project_id,)).fetchone()
+    if not project:conn.close();raise HTTPException(404,'project not found')
+    try:return context_security.propose(conn,project[0],project_id,payload.get('agent_id'),str(payload.get('source_category','retrieved_document')),str(payload.get('source_reference','local')),str(payload.get('text','')),bool(payload.get('retain_raw',False)),payload.get('expires_at'))
+    except ValueError as exc:raise HTTPException(422,str(exc))
+    finally:conn.close()
+
+@app.get('/api/v1/context')
+def list_context(request: Request):
+    identity=require_identity(request);conn=db();result=context_security.list_records(conn,accessible_project_ids(conn,identity['user_id']));conn.close();return {'contexts':result}
 
 @app.post("/api/v1/projects", status_code=201)
 def create_project(payload: dict):
