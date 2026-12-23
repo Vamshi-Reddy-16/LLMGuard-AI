@@ -80,10 +80,15 @@ def db():
     policy_lifecycle.ensure(conn)
     auth.ensure(conn)
     return conn
-def save(kind: str, result: dict) -> str:
+def save(kind: str, result: dict, project_id: Optional[str] = None) -> str:
     scan_id = str(uuid.uuid4())
-    conn = db(); conn.execute("INSERT INTO scans(id,kind,result) VALUES(?,?,?)", (scan_id, kind, json.dumps(result))); conn.commit(); conn.close()
+    conn = db(); conn.execute("INSERT INTO scans(id,kind,result,project_id) VALUES(?,?,?,?)", (scan_id, kind, json.dumps(result), project_id)); conn.commit(); conn.close()
     return scan_id
+
+def require_project_in_org(request: Request, organization_id: str, project_id: str, permission: str) -> dict:
+    identity = require_org_permission(request, organization_id, permission); conn = db(); row = conn.execute("SELECT project_id FROM projects WHERE project_id=? AND organization_id=? AND active=1", (project_id, organization_id)).fetchone(); conn.close()
+    if not row: raise HTTPException(404, "project not found")
+    return identity
 
 @app.get("/api/health")
 def health(): return {"status": "ok", "offline_detector": True}
@@ -161,6 +166,17 @@ def organization_create_project(request: Request, organization_id: str, payload:
         conn.commit(); return result
     except ValueError as exc: raise HTTPException(422, str(exc))
     finally: conn.close()
+
+@app.post("/api/v1/organizations/{organization_id}/projects/{project_id}/analyze/prompt", response_model=ScanResponse)
+def organization_prompt(request: Request, organization_id: str, project_id: str, req: PromptRequest):
+    require_project_in_org(request, organization_id, project_id, "scan:run")
+    result = analyze(req.text); return {"scan_id": save("prompt", result, project_id), "kind": "prompt", "result": result}
+
+@app.get("/api/v1/organizations/{organization_id}/projects/{project_id}/scans")
+def organization_scans(request: Request, organization_id: str, project_id: str):
+    require_project_in_org(request, organization_id, project_id, "scan:read")
+    conn = db(); rows = conn.execute("SELECT id,kind,result,created_at FROM scans WHERE project_id=? ORDER BY created_at DESC LIMIT 100", (project_id,)).fetchall(); conn.close()
+    return {"scans": [{"scan_id": row[0], "kind": row[1], "result": json.loads(row[2]), "created_at": row[3]} for row in rows]}
 
 @app.post("/api/v1/organizations/{organization_id}/invitations", status_code=201)
 def invite_member(request: Request, organization_id: str, payload: dict):
