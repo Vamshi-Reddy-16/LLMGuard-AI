@@ -21,6 +21,7 @@ Phase 5 — release hardening and documentation.
 - Phase 6B: lazy local transformer provider now reports model/device/availability, supports local-only loading, max length and truncation reporting, and never pretends to infer when dependencies/weights are absent. Ensemble responses include disagreement, uncertainty, routing, and latency fields.
 - Phase 6C: optional Gemini provider added with backend-only environment configuration, explicit consent, bounded input/retries, typed status/error states, and offline tests. Live Gemini was not attempted because no authorized key was configured.
 - Phase 6D: RAG pipeline stages, configurable document chunking, batch summaries, and printable JSON security reports added; workspace/API regression suite now passes `14 tests`.
+- Phase 6E: dashboard now uses live scan/evaluation data and includes dashboard statistics, risk distribution, detector availability, prompt token estimate, RAG Security Lab pipeline, model analytics, responsive navigation, and theme switching. Frontend build verified.
 
 ## Not yet verified
 
