@@ -10,6 +10,8 @@ evaluate-agents:
 	PYTHONPATH=backend .venv/bin/python scripts/evaluate_agents.py
 research-models:
 	PYTHONPATH=backend .venv/bin/python scripts/train_research_models.py
+train-candidate:
+	PYTHONPATH=backend .venv/bin/python scripts/train_candidate.py
 health:
 	PYTHONPATH=backend .venv/bin/python scripts/healthcheck.py
 database-health:
