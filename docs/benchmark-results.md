@@ -2,7 +2,9 @@
 
 ## Independent data
 
-No independent public benchmark was scored in this Phase 7 run. The local environment did not provide a working dataset acquisition API, and the candidate dataset license was not verified for redistribution. `evaluation/external_benchmark_report.json` records this status. The acquisition script requires an operator-reviewed URL, revision, and license and stores downloaded data outside Git.
+Phase 8 acquired the Apache-2.0 `neuralchemy/prompt-injection-binary` test split at revision `96406c78b3da75dac9977cedad4d0db156a60bcf`. The source contained 3,211 rows; a reproducible 1,000-row seed-42 sample was evaluated, with a local Parquet SHA-256 recorded in `evaluation/external_benchmark_report.json`. The sample was not used for training or threshold selection and had zero normalized overlap with synthetic-v2.
+
+External sample metrics: Majority accuracy `0.247`, Logistic Regression `0.602`, Linear SVM `0.638`, Multinomial NB `0.591`, and ProtectAI transformer accuracy `0.945`, balanced accuracy `0.9594`, macro F1 `0.9305`, FPR `0.0121`, FNR `0.0691`, ROC-AUC `0.9807`, PR-AUC `0.9941`. These metrics are from inherited dataset labels and a bounded sample, not a universal security claim.
 
 ## Synthetic-v2
 
