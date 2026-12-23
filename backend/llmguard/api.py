@@ -14,6 +14,7 @@ from .gateway import GatewayRequest, inspect as inspect_gateway
 from .transformer import TransformerProvider
 from .policy import PROFILES, evaluate_policy
 from .rag_demo import secure_retrieve
+from . import reviews
 
 DB_PATH = Path("llmguard.sqlite3")
 app = FastAPI(title="LLMGuard AI", version="0.3.0", description="Prompt injection risk analysis; detection is not authorization.")
@@ -122,13 +123,30 @@ def report(scan_id: str):
     return {"report_title":"LLMGuard AI security report", "scan_id":scan_id, "timestamp":item["created_at"], "source_type":item["kind"], "result":item["result"], "recommended_actions":["Review evidence before allowing downstream actions.","Keep untrusted context in a data-only boundary."], "limitations":"This report contains risk indicators, not proof of an incident."}
 @app.delete("/api/v1/scans/{scan_id}", status_code=204)
 def delete_scan(scan_id: str):
-    conn=db(); cur=conn.execute("DELETE FROM scans WHERE id=?", (scan_id,)); conn.commit(); conn.close()
+    conn=db(); reviews.ensure(conn); cur=conn.execute("DELETE FROM scans WHERE id=?", (scan_id,)); conn.execute("DELETE FROM reviews WHERE scan_id=?",(scan_id,)); conn.commit(); conn.close()
     if cur.rowcount == 0: raise HTTPException(404, "Scan not found")
 @app.get("/api/v1/dashboard/summary")
 def summary():
     items=scans()["scans"]; levels={x:0 for x in ("low","moderate","high","critical")}
     for item in items: levels[item["result"].get("risk_level", "low")]=levels.get(item["result"].get("risk_level", "low"),0)+1
     return {"scan_count": len(items), "risk_distribution": levels, "synthetic_data": True}
+@app.post("/api/v1/scans/{scan_id}/reviews")
+def create_review(scan_id:str, payload:dict):
+    try: scan(scan_id)
+    except HTTPException: raise
+    return reviews.create(scan_id,str(payload.get('notes','')))
+@app.get("/api/v1/reviews")
+def list_reviews(): return {'reviews':reviews.list_reviews()}
+@app.get("/api/v1/reviews/{review_id}")
+def get_review(review_id:str):
+    item=reviews.get(review_id)
+    if not item: raise HTTPException(404,'Review not found')
+    return item
+@app.patch("/api/v1/reviews/{review_id}")
+def update_review(review_id:str,payload:dict):
+    try: return reviews.transition(review_id,str(payload.get('status','')),str(payload.get('notes','')),str(payload.get('rationale','')))
+    except KeyError: raise HTTPException(404,'Review not found')
+    except ValueError as exc: raise HTTPException(422,str(exc))
 @app.get("/api/v1/evaluation")
 def evaluation():
     path=Path("models/classical_report.json")
