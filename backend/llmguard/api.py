@@ -24,6 +24,7 @@ from .inference_worker import InferenceWorker
 from .tool_firewall import ToolFirewall
 from .dlp import inspect as inspect_sensitive
 from . import context_security
+from . import approvals
 from .logging_utils import configure_logging
 
 configure_logging()
@@ -108,6 +109,7 @@ def db():
     agents.ensure(conn)
     ToolFirewall(conn).ensure()
     context_security.ensure(conn)
+    approvals.ensure(conn)
     return conn
 def save(kind: str, result: dict, project_id: Optional[str] = None) -> str:
     scan_id = str(uuid.uuid4())
@@ -417,6 +419,21 @@ def propose_context(payload: dict, request: Request):
 @app.get('/api/v1/context')
 def list_context(request: Request):
     identity=require_identity(request);conn=db();result=context_security.list_records(conn,accessible_project_ids(conn,identity['user_id']));conn.close();return {'contexts':result}
+
+@app.get('/api/v1/approvals')
+def list_approvals(request: Request):
+    identity=require_identity(request);conn=db();ids=accessible_project_ids(conn,identity['user_id']);
+    if not ids:conn.close();return {'approvals':[]}
+    marks=','.join('?'*len(ids));rows=conn.execute(f'SELECT approval_id FROM approvals WHERE project_id IN ({marks}) ORDER BY created_at DESC',ids).fetchall();result=[approvals.get(conn,r[0]) for r in rows];conn.close();return {'approvals':result}
+
+@app.post('/api/v1/approvals/{approval_id}/decision')
+def approval_decision(approval_id:str,payload:dict,request:Request):
+    identity=require_identity(request);conn=db();item=approvals.get(conn,approval_id)
+    if not item:conn.close();raise HTTPException(404,'approval not found')
+    require_org_permission(request,item['organization_id'],'review:decide')
+    try:return approvals.transition(conn,approval_id,str(payload.get('status','')),identity['user_id'],str(payload.get('rationale','')))
+    except (KeyError,ValueError) as exc:raise HTTPException(409,str(exc))
+    finally:conn.close()
 
 @app.post("/api/v1/projects", status_code=201)
 def create_project(payload: dict):
