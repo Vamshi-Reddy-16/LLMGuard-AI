@@ -1,0 +1,49 @@
+name: service-integration
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'requirements*.txt'
+      - '.github/workflows/service-integration.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'requirements*.txt'
+      - '.github/workflows/service-integration.yml'
+
+jobs:
+  postgres-redis:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: llmguard
+          POSTGRES_PASSWORD: local-only
+          POSTGRES_DB: llmguard
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U llmguard -d llmguard"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements.txt -r requirements-integration.txt
+      - run: pip install --no-deps .
+      - name: PostgreSQL integration
+        env:
+          DATABASE_URL: postgresql+psycopg://llmguard:local-only@127.0.0.1:5432/llmguard
+        run: PYTHONPATH=backend pytest -q backend/tests/integration/test_postgresql.py
+      - name: Redis connectivity smoke
+        env:
+          REDIS_URL: redis://127.0.0.1:6379/0
+        run: python -c "import os, redis; client=redis.Redis.from_url(os.environ['REDIS_URL'], decode_responses=True); client.set('phase17:health','ok', ex=30); assert client.get('phase17:health') == 'ok'; print('redis integration passed')"
