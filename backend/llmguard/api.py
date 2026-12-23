@@ -185,14 +185,37 @@ def rag_demo(payload: dict):
     except (ValueError,TypeError) as exc: raise HTTPException(422,str(exc))
 @app.post("/gateway/v1/inspect")
 def gateway(req: GatewayRequest, request: Request):
+    started = time.perf_counter()
     if req.batch:
-        auth_project(request, "analyze:batch")
+        project_id = auth_project(request, "analyze:batch")
     elif req.retrieved_context is not None:
-        auth_project(request, "analyze:context")
+        project_id = auth_project(request, "analyze:context")
     else:
-        auth_project(request, "analyze:prompt")
-    try: return inspect_gateway(req)
-    except ValueError as exc: raise HTTPException(422,str(exc))
+        project_id = auth_project(request, "analyze:prompt")
+    try:
+        result = inspect_gateway(req)
+        texts = req.batch or [x for x in (req.prompt, req.retrieved_context) if x is not None]
+        conn = db(); workspaces.record_usage(conn, project_id, "/gateway/v1/inspect", "completed", (time.perf_counter() - started) * 1000, sum(len(x) for x in texts)); conn.close()
+        return {**result, "project_id": project_id}
+    except ValueError as exc:
+        conn = db(); workspaces.record_usage(conn, project_id, "/gateway/v1/inspect", "failed", (time.perf_counter() - started) * 1000, 0); conn.close(); raise HTTPException(422,str(exc))
+
+@app.get("/api/v1/projects/{project_id}/monitoring")
+def project_monitoring(project_id: str):
+    conn = db()
+    if not workspaces.project(conn, project_id): conn.close(); raise HTTPException(404, "project not found")
+    result = workspaces.usage(conn, project_id); conn.close(); return result
+
+@app.post("/api/v1/projects/{project_id}/playground", status_code=201)
+def playground(project_id: str, payload: dict):
+    text = payload.get("text")
+    if not isinstance(text, str) or not text.strip() or len(text) > 100_000: raise HTTPException(422, "text must be 1-100000 characters")
+    policy_id = str(payload.get("policy_id", "general_assistant"))
+    conn = db()
+    if not workspaces.project(conn, project_id): conn.close(); raise HTTPException(404, "project not found")
+    result = analyze(text); result["policy"] = evaluate_policy(policy_id, {**result, "input_length": len(text)}, "prompt")
+    session_id = workspaces.save_playground(conn, project_id, policy_id, result); conn.close()
+    return {"session_id": session_id, "project_id": project_id, "policy_id": policy_id, "result": result, "raw_input_retained": False}
 @app.post("/api/v1/analyze/prompt", response_model=ScanResponse)
 def prompt(req: PromptRequest):
     result = analyze(req.text); return {"scan_id": save("prompt", result), "kind": "prompt", "result": result}

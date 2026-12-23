@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import secrets
 import sqlite3
 import uuid
@@ -18,6 +19,7 @@ def ensure(conn: sqlite3.Connection) -> None:
     conn.execute("CREATE TABLE IF NOT EXISTS projects (project_id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', category TEXT NOT NULL, default_policy TEXT NOT NULL, detector_config TEXT NOT NULL, provider_config TEXT NOT NULL, retention_config TEXT NOT NULL, review_config TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)")
     conn.execute("CREATE TABLE IF NOT EXISTS project_api_keys (key_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, name TEXT NOT NULL, key_prefix TEXT NOT NULL, key_hash TEXT NOT NULL UNIQUE, scopes TEXT NOT NULL, expires_at TEXT, revoked_at TEXT, created_at TEXT NOT NULL, last_used_at TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS usage_events (event_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, route TEXT NOT NULL, status TEXT NOT NULL, latency_ms REAL NOT NULL, input_chars INTEGER NOT NULL, created_at TEXT NOT NULL)")
+    conn.execute("CREATE TABLE IF NOT EXISTS playground_sessions (session_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, policy_id TEXT NOT NULL, detector_names TEXT NOT NULL, result_summary TEXT NOT NULL, created_at TEXT NOT NULL)")
     columns = {row[1] for row in conn.execute("PRAGMA table_info(scans)")}
     if "project_id" not in columns:
         conn.execute("ALTER TABLE scans ADD COLUMN project_id TEXT")
@@ -72,3 +74,19 @@ def authenticate(conn: sqlite3.Connection, token: str) -> dict[str, Any] | None:
 
 def revoke(conn: sqlite3.Connection, key_id: str, project_id: str) -> bool:
     cur = conn.execute("UPDATE project_api_keys SET revoked_at=? WHERE key_id=? AND project_id=? AND revoked_at IS NULL", (now(), key_id, project_id)); conn.commit(); return cur.rowcount == 1
+
+def record_usage(conn: sqlite3.Connection, project_id: str, route: str, status: str, latency_ms: float, input_chars: int) -> None:
+    conn.execute("INSERT INTO usage_events VALUES(?,?,?,?,?,?,?)", (str(uuid.uuid4()), project_id, route, status, round(latency_ms, 3), input_chars, now())); conn.commit()
+
+def usage(conn: sqlite3.Connection, project_id: str) -> dict[str, Any]:
+    rows = conn.execute("SELECT status,latency_ms,input_chars FROM usage_events WHERE project_id=? ORDER BY created_at", (project_id,)).fetchall()
+    if not rows: return {"project_id": project_id, "request_count": 0, "empty": True, "retention": "aggregate metadata only"}
+    values = sorted(float(row[1]) for row in rows); statuses = {"completed": 0, "failed": 0}
+    for row in rows: statuses[row[0]] = statuses.get(row[0], 0) + 1
+    p95 = values[min(len(values) - 1, max(0, int(len(values) * .95) - 1))]
+    return {"project_id": project_id, "request_count": len(rows), "status_counts": statuses, "mean_latency_ms": round(sum(values) / len(values), 3), "median_latency_ms": round(values[len(values)//2], 3), "p95_latency_ms": round(p95, 3), "mean_input_chars": round(sum(row[2] for row in rows) / len(rows), 1), "empty": False, "retention": "aggregate metadata only"}
+
+def save_playground(conn: sqlite3.Connection, project_id: str, policy_id: str, result: dict[str, Any]) -> str:
+    sid, stamp = str(uuid.uuid4()), now()
+    summary = {"risk_level": result.get("risk_level"), "risk_score": result.get("risk_score"), "detector_disagreement": result.get("detector_disagreement")}
+    conn.execute("INSERT INTO playground_sessions VALUES(?,?,?,?,?,?)", (sid, project_id, policy_id, "rules,classical,transformer", json.dumps(summary), stamp)); conn.commit(); return sid
