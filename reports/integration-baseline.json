@@ -1,0 +1,29 @@
+{
+  "phase": "18",
+  "commit_at_audit_start": "e08bab0",
+  "repository_mode": "local",
+  "baseline": {
+    "backend_tests_before_phase": {"passed": 64, "skipped": 2},
+    "frontend_build_before_phase": "passed",
+    "docker_runtime": "unverified",
+    "browser": "local Playwright smoke previously verified; full authenticated workflow unverified",
+    "aws": "not performed"
+  },
+  "integration_findings": {
+    "sqlite_application_persistence": "verified",
+    "postgresql_engine_and_transaction_fixture": "verified in service workflow; not full application persistence",
+    "redis_primitives": "verified in service workflow",
+    "redis_distributed_job_path": "implemented; latest service workflow result required",
+    "mcp_real_local_fixture": "implemented; optional Python 3.12 workflow",
+    "docker_compose_runtime": "unverified",
+    "authenticated_browser_workflows": "unverified",
+    "terraform": "validated configuration only",
+    "aws_deployment": "not performed"
+  },
+  "integrity": {
+    "raw_credentials_logged": false,
+    "raw_job_payloads_in_redis": false,
+    "model_weights_committed": false,
+    "cloud_resources_provisioned": false
+  }
+}
