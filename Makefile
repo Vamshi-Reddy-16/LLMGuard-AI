@@ -8,6 +8,8 @@ evaluate-offline:
 	PYTHONPATH=backend .venv/bin/python -m llmguard.evaluation
 evaluate-agents:
 	PYTHONPATH=backend .venv/bin/python scripts/evaluate_agents.py
+research-models:
+	PYTHONPATH=backend .venv/bin/python scripts/train_research_models.py
 health:
 	PYTHONPATH=backend .venv/bin/python scripts/healthcheck.py
 database-health:
