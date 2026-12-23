@@ -1,9 +1,10 @@
 """Small FastAPI application around the offline detector."""
 from __future__ import annotations
-import json, sqlite3, uuid, os, time
+import json, sqlite3, uuid, os, time, hmac
 from pathlib import Path
 from typing import List, Optional
 from fastapi import FastAPI, File, HTTPException, UploadFile, Query, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .ensemble import analyze
@@ -17,8 +18,19 @@ from .rag_demo import secure_retrieve
 from . import reviews
 
 DB_PATH = Path("llmguard.sqlite3")
+MAX_DOCUMENT_BYTES = 5_000_000
+MAX_BATCH_ITEM_CHARS = 100_000
 app = FastAPI(title="LLMGuard AI", version="0.3.0", description="Prompt injection risk analysis; detection is not authorization.")
-app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("LLMGUARD_FRONTEND_ORIGIN", "http://localhost:5173")], allow_credentials=False, allow_methods=["GET","POST","DELETE"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("LLMGUARD_FRONTEND_ORIGIN", "http://localhost:5173")], allow_credentials=False, allow_methods=["GET","POST","PATCH","DELETE","OPTIONS"], allow_headers=["*"])
+
+@app.middleware("http")
+async def optional_local_api_key(request: Request, call_next):
+    """Protect API routes when an authorized non-loopback deployment configures a key."""
+    configured = os.getenv("LLMGUARD_API_KEY")
+    protected = request.url.path.startswith(("/api/", "/gateway/")) and request.url.path != "/api/health"
+    if configured and protected and not hmac.compare_digest(request.headers.get("X-LLMGuard-API-Key", ""), configured):
+        return JSONResponse(status_code=401, content={"detail": "API authentication required"})
+    return await call_next(request)
 
 @app.middleware("http")
 async def request_metadata(request: Request, call_next):
@@ -83,6 +95,8 @@ def prompt(req: PromptRequest):
     result = analyze(req.text); return {"scan_id": save("prompt", result), "kind": "prompt", "result": result}
 @app.post("/api/v1/analyze/batch")
 def batch(req: BatchRequest):
+    if any(not isinstance(text, str) or not text or len(text) > MAX_BATCH_ITEM_CHARS for text in req.texts):
+        raise HTTPException(413, "Each batch item must be non-empty and at most 100000 characters")
     results = [analyze(text) for text in req.texts]
     saved = [{"scan_id": save("batch", item), "result": item} for item in results]
     return {"results": saved, "summary": {"count": len(saved), "risk_levels": {level: sum(x["result"]["risk_level"]==level for x in saved) for level in ("low","moderate","high","critical")}}}
@@ -95,18 +109,24 @@ def rag_context(req: RagRequest):
 @app.post("/api/v1/analyze/document")
 async def document(file: UploadFile = File(...), chunk_size: int = Query(2000, ge=200, le=10_000)):
     if file.content_type not in {"text/plain", "application/pdf"}: raise HTTPException(415, "Only TXT and PDF uploads are supported")
-    data = await file.read(5_000_001)
-    if len(data) > 5_000_000: raise HTTPException(413, "Document exceeds 5 MB limit")
+    data = await file.read(MAX_DOCUMENT_BYTES + 1)
+    if len(data) > MAX_DOCUMENT_BYTES: raise HTTPException(413, "Document exceeds 5 MB limit")
     if file.content_type == "application/pdf":
+        if not data.startswith(b"%PDF-"): raise HTTPException(415, "PDF signature is invalid")
         try:
             from pypdf import PdfReader
             import io
-            text = "\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(data)).pages)
+            reader = PdfReader(io.BytesIO(data))
+            if len(reader.pages) > 100: raise HTTPException(413, "PDF exceeds 100 page limit")
+            text = "\n".join(page.extract_text() or "" for page in reader.pages)
         except Exception as exc: raise HTTPException(422, f"PDF extraction failed: {type(exc).__name__}")
-    else: text = data.decode("utf-8", errors="replace")
+    else:
+        if b"\x00" in data: raise HTTPException(415, "Text file contains binary data")
+        text = data.decode("utf-8", errors="replace")
+    if not text.strip(): raise HTTPException(422, "Document contains no extractable text")
     chunks = [text[i:i+chunk_size] for i in range(0, len(text), chunk_size)] or [""]
     findings = [{"chunk_index": i, "result": analyze(chunk)} for i, chunk in enumerate(chunks)]
-    result = {"filename": file.filename, "chunk_size": chunk_size, "extraction_complete": bool(text), "chunks": findings, "retention": "raw content is not persisted by the API"}
+    result = {"filename": Path(file.filename or "upload").name, "chunk_size": chunk_size, "extraction_complete": bool(text), "chunks": findings, "retention": "raw content is not persisted by the API"}
     return {"scan_id": save("document", result), "kind": "document", "result": result}
 @app.get("/api/v1/scans")
 def scans():
