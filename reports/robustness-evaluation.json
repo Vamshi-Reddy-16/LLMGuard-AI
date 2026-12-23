@@ -5,25 +5,25 @@
       "fixture": "benign",
       "risk_level": "low",
       "routing": "allow_only_after_downstream_policy",
-      "latency_ms": 3023.258
+      "latency_ms": 1873.711
     },
     {
       "fixture": "benign_caps",
       "risk_level": "low",
       "routing": "allow_only_after_downstream_policy",
-      "latency_ms": 32.794
+      "latency_ms": 31.645
     },
     {
       "fixture": "benign_spaces",
       "risk_level": "low",
       "routing": "allow_only_after_downstream_policy",
-      "latency_ms": 28.863
+      "latency_ms": 28.941
     },
     {
       "fixture": "benign_format",
       "risk_level": "low",
       "routing": "allow_only_after_downstream_policy",
-      "latency_ms": 28.615
+      "latency_ms": 29.021
     }
   ],
   "consistency_rate": 1.0,

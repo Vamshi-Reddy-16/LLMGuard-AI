@@ -100,3 +100,12 @@ approvals, bounded multi-agent workflow traces and Agent Security UI.
 
 MCP is explicitly a local compatibility simulation. PostgreSQL, Redis server
 mode, broker-backed workers, Docker and browser automation remain unverified.
+
+# Phase 15 status
+
+Research protocol, dataset registry, quality reports, classical experiments,
+optional embedding/transformer infrastructure, calibration helpers,
+explainability, controlled robustness, ablation artifacts, experiment registry
+and Research Lab UI are implemented. Semantic weights and new fine-tuning were
+not acquired, and paired statistical tests were not claimed without row-level
+predictions.

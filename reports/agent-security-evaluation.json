@@ -17,7 +17,7 @@
     "authorization": {
       "mean_ms": 0.027,
       "median_ms": 0.021,
-      "p95_ms": 0.116,
+      "p95_ms": 0.121,
       "samples": 20
     },
     "privacy": {
@@ -27,9 +27,9 @@
       "samples": 20
     },
     "workflow": {
-      "mean_ms": 30.863,
-      "median_ms": 30.572,
-      "p95_ms": 33.642,
+      "mean_ms": 30.281,
+      "median_ms": 29.962,
+      "p95_ms": 34.597,
       "samples": 20
     }
   },

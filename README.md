@@ -6,7 +6,7 @@ LLMGuard AI is an offline-first research platform for detecting prompt-injection
 
 ## Status
 
-v1.4.0 extends the platform with tenant-scoped agent identities, deterministic tool-call authorization, a controlled MCP-compatible simulation, DLP/context inspection, human approvals and bounded multi-agent traces. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the evidence ledger. No detector or fixture result is a production security guarantee.
+v1.5.0 extends the platform with tenant-scoped agent identities, deterministic tool-call authorization, controlled MCP mediation, DLP/context inspection, human approvals, bounded multi-agent traces and a reproducible AI Research Lab. See [PROJECT_STATUS.md](PROJECT_STATUS.md) and [docs/research-paper.md](docs/research-paper.md). No detector or fixture result is a production security guarantee.
 
 ## Phase 1 quick start
 

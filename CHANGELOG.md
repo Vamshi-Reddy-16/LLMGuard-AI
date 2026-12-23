@@ -52,3 +52,10 @@ verification remain environment-dependent and are not claimed as verified here.
 - Added deterministic tool authorization and local MCP mediation.
 - Added DLP redaction, context provenance and human approvals.
 - Added bounded multi-agent traces, command center UI and agent evaluation.
+# v1.5.0 - AI security research lab
+
+- Added research protocol, dataset registry, quality validation and split manifests.
+- Added bounded classical model/feature comparisons and stored reports.
+- Added optional semantic embedding and transformer experiment infrastructure.
+- Added selective ensemble/calibration helpers, explainability and robustness studies.
+- Added experiment registry, Research Lab UI and unpublished technical manuscript.
