@@ -9,3 +9,12 @@ untrusted TXT/PDF --------------------+
 ```
 
 The transformer provider is lazy and local-only by default. If `transformers`/`torch` and local weights are absent, the response is explicitly `unavailable`; no download or fabricated transformer result occurs.
+
+Phase 9 policy and review path:
+
+```text
+query -> local retrieval -> detector -> deterministic policy -> reviewed context
+                                     |-> review record -> append-only events
+```
+
+Policy handling is independent from authorization. The gateway only returns advisory results; the host application retains tool and permission control.
