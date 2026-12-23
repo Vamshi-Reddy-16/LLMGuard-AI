@@ -4,7 +4,7 @@ import json, sqlite3, uuid, os, time, hmac, secrets
 from pathlib import Path
 from typing import List, Optional
 from fastapi import FastAPI, File, HTTPException, UploadFile, Query, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from .ensemble import analyze
@@ -17,6 +17,8 @@ from .policy import PROFILES, evaluate_policy
 from .rag_demo import secure_retrieve
 from . import reviews, workspaces, policy_lifecycle, auth
 from .model_registry import entries as model_registry_entries
+from .database import health as database_health
+from . import infra, metrics
 
 DB_PATH = Path("llmguard.sqlite3")
 MAX_DOCUMENT_BYTES = 5_000_000
@@ -28,6 +30,10 @@ AUTH_COOKIE = "llmguard_session"
 @app.middleware("http")
 async def optional_local_api_key(request: Request, call_next):
     """Protect API routes when an authorized non-loopback deployment configures a key."""
+    if request.url.path.startswith(("/api/", "/gateway/")):
+        client = request.client.host if request.client else "unknown"
+        if not infra.rate_limiter.allow(f"ip:{client}"):
+            return JSONResponse(status_code=429, content={"detail": "rate limit exceeded"})
     configured = os.getenv("LLMGUARD_API_KEY")
     bearer = request.headers.get("Authorization", "")
     if bearer.startswith("Bearer "):
@@ -60,8 +66,9 @@ async def optional_local_api_key(request: Request, call_next):
 @app.middleware("http")
 async def request_metadata(request: Request, call_next):
     request_id=str(uuid.uuid4()); started=time.perf_counter()
-    response=await call_next(request); response.headers["X-Request-ID"]=request_id
-    response.headers["X-Process-Time-Ms"]=str(round((time.perf_counter()-started)*1000,3)); return response
+    response=await call_next(request); elapsed=(time.perf_counter()-started)*1000
+    response.headers["X-Request-ID"]=request_id
+    response.headers["X-Process-Time-Ms"]=str(round(elapsed,3)); metrics.observe(elapsed, response.status_code); return response
 
 class PromptRequest(BaseModel):
     text: str = Field(min_length=1, max_length=100_000)
@@ -106,6 +113,25 @@ def accessible_project_ids(conn: sqlite3.Connection, user_id: str) -> list[str]:
 
 @app.get("/api/health")
 def health(): return {"status": "ok", "offline_detector": True}
+
+@app.get("/api/health/liveness")
+def liveness(): return {"status": "alive"}
+
+@app.get("/api/health/readiness")
+def readiness():
+    database = database_health()
+    return {"status": "ready" if database.available else "degraded", "database": database.__dict__, "redis": infra.status()["redis"]}
+
+@app.get("/api/v1/infrastructure/health")
+def infrastructure_health(request: Request):
+    require_identity(request)
+    database = database_health()
+    return {"database": database.__dict__, "infrastructure": infra.status(), "metrics": metrics.snapshot(), "model": TransformerProvider().status().__dict__}
+
+@app.get("/metrics", response_class=PlainTextResponse)
+def prometheus_metrics(request: Request):
+    require_identity(request)
+    return metrics.prometheus()
 
 def require_identity(request: Request) -> dict:
     identity = getattr(request.state, "identity", None)
