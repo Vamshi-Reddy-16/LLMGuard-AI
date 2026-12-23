@@ -36,6 +36,7 @@ Phase 5 — release hardening and documentation.
 - Phase 9A: strict configurable policy profiles, deterministic policy traces, and policy API endpoints added. Backend tests: `26 passed`.
 - Phase 9B: local TF-IDF RAG demo corpus, deterministic top-k retrieval, passage security inspection, policy filtering, raw-vs-reviewed context output, and controlled fixture tests added. Backend tests: `28 passed`.
 - Phase 9C: append-only review records, state transitions, review event history, user-controlled scan deletion, and review API endpoints added. Backend tests: `30 passed`.
+- Phase 9D: SDK expanded with RAG, policy, health, review, context-manager, and unavailable-state support. Three local examples ran against the live FastAPI backend; backend tests: `31 passed`.
 
 ## Not yet verified
 
