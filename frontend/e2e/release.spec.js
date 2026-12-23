@@ -36,10 +36,10 @@ test('authenticated flagship workflow uses a disposable synthetic account', asyn
   await expect(page.getByText('AGENT SECURITY COMMAND CENTER')).toBeVisible();
   await page.screenshot({ path: '../docs/screenshots/agent-security.png', fullPage: true });
   await page.getByRole('button', { name: 'AI Research Lab' }).click();
-  await expect(page.getByText('AI Research Lab')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'AI Research Lab' }).first()).toBeVisible();
   await page.screenshot({ path: '../docs/screenshots/research-lab.png', fullPage: true });
   await page.getByRole('button', { name: 'MLOps Command Center' }).click();
-  await expect(page.getByText('MLOps Command Center')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'MLOps Command Center' }).first()).toBeVisible();
   await page.screenshot({ path: '../docs/screenshots/mlops.png', fullPage: true });
 
   await page.getByRole('button', { name: 'Account security' }).click();
