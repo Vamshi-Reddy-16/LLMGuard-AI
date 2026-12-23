@@ -25,4 +25,5 @@ dist/
 .dvc/tmp/
 mlruns/
 infra/terraform/**/.terraform/
+.llmguard-runtime/
 

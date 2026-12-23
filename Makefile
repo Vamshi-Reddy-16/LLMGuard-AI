@@ -1,5 +1,16 @@
 backend-test:
 	PYTHONPATH=backend .venv/bin/python -m pytest -q
+setup:
+	python3 scripts/setup_dev.py
+doctor:
+	PYTHONPATH=backend .venv/bin/python scripts/doctor.py
+dev:
+	@sh -c 'set -e; mkdir -p .llmguard-runtime; PYTHONPATH=backend .venv/bin/uvicorn llmguard.api:app --host 127.0.0.1 --port 8000 >.llmguard-runtime/backend.log 2>&1 & echo $$! >.llmguard-runtime/backend.pid; (cd frontend && npm run dev -- --host 127.0.0.1 >../.llmguard-runtime/frontend.log 2>&1 & echo $$! >../.llmguard-runtime/frontend.pid); echo "Backend: http://127.0.0.1:8000; frontend: http://127.0.0.1:5173"'
+stop:
+	@sh -c 'for f in .llmguard-runtime/*.pid; do test -f "$$f" && kill "$$(cat "$$f")" 2>/dev/null || true; done; rm -rf .llmguard-runtime'
+test: backend-test frontend-build
+demo:
+	PYTHONPATH=backend .venv/bin/python scripts/demo_seed.py
 frontend-build:
 	cd frontend && npm run test
 train:

@@ -1,0 +1,27 @@
+{
+  "release": "2.0.0-rc1",
+  "verified": {
+    "offline_fastapi_and_sqlite": true,
+    "authentication_and_tenant_regressions": true,
+    "deterministic_tool_authorization": true,
+    "approval_and_dlp_fixtures": true,
+    "cached_cpu_transformer": true,
+    "sdk_and_frontend_build": true,
+    "redis_service_fixture_and_worker_contract": true,
+    "mcp_local_stdio_fixture_in_ci": true,
+    "container_image_validation_in_ci": true,
+    "terraform_validation_in_ci": true
+  },
+  "partial": {
+    "postgresql": "SQLAlchemy connection/transaction fixture only; API repositories remain SQLite",
+    "browser": "prior local smoke evidence; full authenticated Phase 19 suite not complete",
+    "mcp": "verified local subset, not universal server interoperability",
+    "docker": "image validation, not local Compose runtime"
+  },
+  "experimental": {
+    "semantic_and_research_reports": "bounded research artifacts with explicit dataset limitations",
+    "mlflow_and_dvc": "local research tooling, not hosted production tracking"
+  },
+  "not_deployed": ["aws", "public_cloud", "managed_postgresql", "managed_redis"],
+  "release_policy": "Do not create a final tag unless local-first gates in docs/final-release-report.md are satisfied."
+}

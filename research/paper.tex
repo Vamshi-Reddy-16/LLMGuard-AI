@@ -5,9 +5,12 @@
 \begin{document}
 \maketitle
 \begin{abstract}LLMGuard-AI separates advisory prompt-injection evidence from deterministic authorization, privacy inspection and human approval.\end{abstract}
-\section{Scope}This is an unpublished technical manuscript; repository reports contain the measured results and limitations.
-\section{Methodology}We use grouped synthetic development fixtures and an independently evaluated 3,211-row public benchmark. The independent partition is not used for training or threshold selection.
-\section{Results}The stored benchmark report measures ProtectAI DeBERTa at 0.948303 accuracy and 0.935129 macro F1; the stored OR ensemble measures 0.952040 accuracy and 0.939562 macro F1.
-\section{Limitations}Semantic and fine-tuning experiments are optional and unverified unless local weights and runs are recorded. Detector output does not grant authorization.
+\section{Scope}This is an unpublished technical manuscript. The repository reports contain the measured results and limitations; no peer-review or publication claim is made.
+\section{Problem}Prompt injection can occur in user input, retrieved documents and agent tool proposals. LLMGuard-AI provides advisory evidence while deterministic authorization, tenant isolation and human approval remain outside the model.
+\section{Methodology}We use grouped synthetic development fixtures and the independently evaluated 	exttt{neuralchemy/prompt-injection-binary} artifact at revision 	exttt{96406c78b3da75dac9977cedad4d0db156a60bcf}. The Apache-2.0 external partition contains 3,211 rows and is not used for training or threshold selection.
+\section{Architecture}The local path is React/Vite to FastAPI, authentication/RBAC, deterministic policy, rules/classical/optional transformer inference and SQLite persistence. RAG context carries provenance; registered agent tools require scopes, schemas and approval when applicable.
+\section{Results}The stored benchmark report measures ProtectAI DeBERTa at 0.948303 accuracy and 0.935129 macro F1; the stored rule/transformer OR ensemble measures 0.952040 accuracy and 0.939562 macro F1. The transformer accuracy bootstrap interval is 0.940206--0.955466.
+\section{MLOps}DVC metadata, local MLflow/Optuna experiments, model lifecycle gates, rollback helpers and aggregate drift diagnostics support reproducibility. They are local research workflows, not a hosted production control plane.
+\section{Limitations}Semantic and fine-tuning experiments are optional and unverified unless local weights and runs are recorded. Synthetic-v2 is small and templated. Detector output does not grant authorization. PostgreSQL application parity, full MCP interoperability, Docker Compose runtime, browser coverage and cloud deployment remain environment-dependent.
 \bibliographystyle{plain}\bibliography{references}
 \end{document}
