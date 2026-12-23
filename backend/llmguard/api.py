@@ -16,7 +16,7 @@ from .gateway import GatewayRequest, inspect as inspect_gateway
 from .transformer import TransformerProvider
 from .policy import PROFILES, evaluate_policy
 from .rag_demo import secure_retrieve
-from . import reviews, workspaces, policy_lifecycle, auth, jobs
+from . import reviews, workspaces, policy_lifecycle, auth, jobs, agents
 from .model_registry import entries as model_registry_entries
 from .database import health as database_health
 from . import infra, metrics
@@ -45,11 +45,13 @@ async def optional_local_api_key(request: Request, call_next):
     bearer = request.headers.get("Authorization", "")
     if bearer.startswith("Bearer "):
         conn = db()
-        project_auth = workspaces.authenticate(conn, bearer[7:])
+        token=bearer[7:]; project_auth = workspaces.authenticate(conn, token)
+        agent_auth = agents.authenticate(conn, token) if not project_auth else None
         conn.close()
-        if not project_auth:
+        if not project_auth and not agent_auth:
             return JSONResponse(status_code=401, content={"detail": "invalid, expired or revoked project credential"})
-        request.state.project_auth = project_auth
+        if project_auth: request.state.project_auth = project_auth
+        if agent_auth: request.state.agent_auth = agent_auth
     raw_session = request.cookies.get(AUTH_COOKIE)
     if raw_session:
         conn = db(); identity = auth.session(conn, raw_session); conn.close()
@@ -63,7 +65,7 @@ async def optional_local_api_key(request: Request, call_next):
             return JSONResponse(status_code=403, content={"detail": "CSRF validation failed"})
     auth_required = os.getenv("LLMGUARD_REQUIRE_AUTH", "false").lower() == "true"
     protected_application_route = request.url.path.startswith("/api/v1/") and not auth_route
-    if auth_required and protected_application_route and not getattr(request.state, "identity", None) and not getattr(request.state, "project_auth", None):
+    if auth_required and protected_application_route and not getattr(request.state, "identity", None) and not getattr(request.state, "project_auth", None) and not getattr(request.state, "agent_auth", None):
         return JSONResponse(status_code=401, content={"detail": "authentication required"})
     protected = request.url.path.startswith(("/api/", "/gateway/")) and request.url.path != "/api/health"
     if configured and protected and not hmac.compare_digest(request.headers.get("X-LLMGuard-API-Key", ""), configured):
@@ -100,6 +102,7 @@ def db():
     policy_lifecycle.ensure(conn)
     auth.ensure(conn)
     jobs.ensure(conn)
+    agents.ensure(conn)
     return conn
 def save(kind: str, result: dict, project_id: Optional[str] = None) -> str:
     scan_id = str(uuid.uuid4())
@@ -120,6 +123,16 @@ def authorize_project_request(request: Request, project_id: str, permission: str
 
 def accessible_project_ids(conn: sqlite3.Connection, user_id: str) -> list[str]:
     return [row[0] for row in conn.execute("SELECT p.project_id FROM projects p JOIN memberships m ON m.organization_id=p.organization_id WHERE m.user_id=? AND m.status='active'", (user_id,)).fetchall()]
+
+def authorize_agent_request(request: Request, agent_id: str, scope: str | None = None) -> dict:
+    agent_auth=getattr(request.state,'agent_auth',None)
+    if agent_auth:
+        if agent_auth['agent_id'] != agent_id or (scope and scope not in agent_auth['scopes']): raise HTTPException(403,'agent credential is not authorized for this operation')
+        return agent_auth
+    identity=require_identity(request); conn=db(); agent=agents.get(conn,agent_id)
+    if not agent or not auth.has_permission(conn,identity['user_id'],agent['organization_id'],'scan:read'):
+        conn.close(); raise HTTPException(403,'agent is outside the authenticated organization scope')
+    conn.close(); return {'agent_id':agent_id,'user_id':identity['user_id']}
 
 @app.get("/api/health")
 def health(): return {"status": "ok", "offline_detector": True}
@@ -317,6 +330,47 @@ def projects(request: Request):
         allowed = set(accessible_project_ids(conn, identity["user_id"]))
         result = [item for item in result if item.get("project_id") in allowed]
     conn.close(); return {"projects": result}
+
+@app.post("/api/v1/agents", status_code=201)
+def create_agent(payload: dict, request: Request):
+    identity=require_identity(request); project_id=str(payload.get('project_id','')); conn=db(); project=conn.execute("SELECT organization_id FROM projects WHERE project_id=? AND active=1",(project_id,)).fetchone()
+    if not project: conn.close(); raise HTTPException(404,'project not found')
+    require_org_permission(request,project[0],'project:manage')
+    try: return agents.create(conn,project[0],project_id,identity['user_id'],payload)
+    except ValueError as exc: raise HTTPException(422,str(exc))
+    finally: conn.close()
+
+@app.get("/api/v1/agents")
+def list_agents_endpoint(request: Request):
+    identity=require_identity(request); conn=db(); return_value=agents.list_agents(conn,accessible_project_ids(conn,identity['user_id'])); conn.close(); return {'agents':return_value}
+
+@app.get("/api/v1/agents/{agent_id}")
+def get_agent(agent_id: str, request: Request):
+    authorize_agent_request(request,agent_id); conn=db(); item=agents.get(conn,agent_id); conn.close()
+    if not item: raise HTTPException(404,'agent not found')
+    return item
+
+@app.patch("/api/v1/agents/{agent_id}")
+def update_agent(agent_id: str, payload: dict, request: Request):
+    identity=require_identity(request); conn=db(); item=agents.get(conn,agent_id)
+    if not item: conn.close(); raise HTTPException(404,'agent not found')
+    require_org_permission(request,item['organization_id'],'project:manage')
+    try: return agents.update(conn,agent_id,payload)
+    except ValueError as exc: raise HTTPException(422,str(exc))
+    finally: conn.close()
+
+@app.post("/api/v1/agents/{agent_id}/disable")
+def disable_agent(agent_id: str, request: Request):
+    return update_agent(agent_id,{'status':'disabled'},request)
+
+@app.post("/api/v1/agents/{agent_id}/credentials",status_code=201)
+def create_agent_credential(agent_id: str, payload: dict, request: Request):
+    identity=require_identity(request); conn=db(); item=agents.get(conn,agent_id)
+    if not item: conn.close(); raise HTTPException(404,'agent not found')
+    require_org_permission(request,item['organization_id'],'credential:manage')
+    try: result,secret=agents.credential(conn,item,str(payload.get('name','agent credential')),list(payload.get('scopes',['agent:invoke','tool:request'])),payload.get('expires_at')); return {'credential':result,'secret':secret,'warning':'Store this secret now; it will not be returned again.'}
+    except ValueError as exc: raise HTTPException(422,str(exc))
+    finally: conn.close()
 
 @app.post("/api/v1/projects", status_code=201)
 def create_project(payload: dict):
