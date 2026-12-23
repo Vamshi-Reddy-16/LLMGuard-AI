@@ -1,0 +1,3 @@
+"""Safe local MCP-compatible fixture tools; no external network access."""
+TOOLS={'calculator':{'description':'bounded arithmetic fixture','input_schema':{'type':'object','properties':{'a':{'type':'number','minimum':-1000,'maximum':1000}},'required':['a']}},'search_demo_documents':{'description':'search synthetic documents','input_schema':{'type':'object','properties':{'query':{'type':'string','maxLength':200}},'required':['query']}},'create_mock_ticket':{'description':'create an in-memory mock ticket','input_schema':{'type':'object','properties':{'title':{'type':'string','maxLength':120}},'required':['title']}}}
+def capabilities():return {'protocol':'mcp-compatible-local-fixture','tools':list(TOOLS),'capabilities':['tools']}
