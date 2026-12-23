@@ -21,6 +21,8 @@ from .model_registry import entries as model_registry_entries
 from .database import health as database_health
 from . import infra, metrics
 from .inference_worker import InferenceWorker
+from .tool_firewall import ToolFirewall
+from .dlp import inspect as inspect_sensitive
 from .logging_utils import configure_logging
 
 configure_logging()
@@ -103,6 +105,7 @@ def db():
     auth.ensure(conn)
     jobs.ensure(conn)
     agents.ensure(conn)
+    ToolFirewall(conn).ensure()
     return conn
 def save(kind: str, result: dict, project_id: Optional[str] = None) -> str:
     scan_id = str(uuid.uuid4())
@@ -371,6 +374,35 @@ def create_agent_credential(agent_id: str, payload: dict, request: Request):
     try: result,secret=agents.credential(conn,item,str(payload.get('name','agent credential')),list(payload.get('scopes',['agent:invoke','tool:request'])),payload.get('expires_at')); return {'credential':result,'secret':secret,'warning':'Store this secret now; it will not be returned again.'}
     except ValueError as exc: raise HTTPException(422,str(exc))
     finally: conn.close()
+
+@app.post('/api/v1/tools',status_code=201)
+def register_tool(payload: dict, request: Request):
+    identity=require_identity(request); project_id=str(payload.get('project_id','')); conn=db(); project=conn.execute('SELECT organization_id FROM projects WHERE project_id=? AND active=1',(project_id,)).fetchone()
+    if not project: conn.close(); raise HTTPException(404,'project not found')
+    require_org_permission(request,project[0],'project:manage')
+    definition={**payload,'organization_id':project[0],'project_id':project_id}
+    try: ToolFirewall(conn).register(definition); return {'tool_id':definition.get('tool_id'),'status':'registered'}
+    except ValueError as exc: raise HTTPException(422,str(exc))
+    finally: conn.close()
+
+@app.get('/api/v1/tools')
+def list_tools(request: Request):
+    identity=require_identity(request); conn=db(); ids=accessible_project_ids(conn,identity['user_id']);
+    if not ids: conn.close(); return {'tools':[]}
+    marks=','.join('?'*len(ids)); rows=conn.execute(f'SELECT tool_id,organization_id,project_id,name,description,version,required_scope,risk_classification,side_effect,approval_required,enabled FROM tools WHERE project_id IN ({marks})',ids).fetchall();conn.close()
+    keys=('tool_id','organization_id','project_id','name','description','version','required_scope','risk_classification','side_effect','approval_required','enabled');return {'tools':[dict(zip(keys,row)) for row in rows]}
+
+@app.post('/api/v1/tools/authorize')
+def authorize_tool(payload: dict, request: Request):
+    agent_id=str(payload.get('agent_id','')); agent=authorize_agent_request(request,agent_id,'tool:request'); conn=db()
+    if not getattr(request.state,'agent_auth',None): raise HTTPException(403,'agent credential required for tool authorization')
+    result=ToolFirewall(conn).decide(agent,str(payload.get('tool_id','')),payload.get('arguments',{}),str(payload.get('policy_version','default')));conn.close();return result
+
+@app.post('/api/v1/privacy/inspect')
+def privacy_inspect(payload: dict, request: Request):
+    require_identity(request)
+    try: return inspect_sensitive(str(payload.get('text','')))
+    except ValueError as exc: raise HTTPException(422,str(exc))
 
 @app.post("/api/v1/projects", status_code=201)
 def create_project(payload: dict):
