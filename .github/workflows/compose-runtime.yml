@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['docker-compose.yml', 'backend/**', 'frontend/**', 'scripts/compose_release_smoke.py', '.github/workflows/compose-runtime.yml']
+    paths: ['docker-compose.yml', 'backend/**', 'frontend/**', 'requirements.txt', 'scripts/compose_release_smoke.py', '.github/workflows/compose-runtime.yml']
   pull_request:
     paths: ['docker-compose.yml', 'backend/**', 'frontend/**', 'scripts/compose_release_smoke.py', '.github/workflows/compose-runtime.yml']
 jobs:
