@@ -1,0 +1,38 @@
+{
+  "method": "bounded research fixture",
+  "scores": [
+    0.1,
+    0.2,
+    0.4,
+    0.7,
+    0.9
+  ],
+  "selective_outputs": [
+    {
+      "class": "low",
+      "abstain": false
+    },
+    {
+      "class": "low",
+      "abstain": false
+    },
+    {
+      "class": "uncertain",
+      "abstain": true,
+      "manual_review": true
+    },
+    {
+      "class": "elevated",
+      "abstain": false
+    },
+    {
+      "class": "elevated",
+      "abstain": false
+    }
+  ],
+  "ece": 0.5000000000000001,
+  "limitations": [
+    "Thresholds are illustrative and not production policy settings.",
+    "No independent test labels were used for selection."
+  ]
+}
