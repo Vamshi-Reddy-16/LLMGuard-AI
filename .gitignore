@@ -11,6 +11,7 @@ evaluation/*.joblib
 evaluation/phase6_latency.json
 evaluation/external_benchmark*.jsonl
 evaluation/external_benchmark*.manifest.json
+models/huggingface-cache/
 .env
 uploads/
 *.sqlite3

@@ -13,7 +13,7 @@ class TransformerStatus:
 
 class TransformerProvider:
     def __init__(self, model_name: Optional[str] = None, max_length: int = 256, allow_download: bool = False):
-        self.model_name = model_name or os.getenv("LLMGUARD_TRANSFORMER_MODEL", "distilbert-base-uncased")
+        self.model_name = model_name or os.getenv("LLMGUARD_TRANSFORMER_MODEL", "protectai/deberta-v3-base-prompt-injection-v2")
         self.max_length = max_length; self.allow_download = allow_download
         self._tokenizer = None; self._model = None
     def status(self) -> TransformerStatus:
