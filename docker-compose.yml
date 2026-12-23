@@ -3,9 +3,42 @@ services:
     build: {context: ., dockerfile: backend/Dockerfile}
     ports: ["8000:8000"]
     volumes: ["llmguard-data:/app/data"]
+    environment:
+      LLMGUARD_DB_PATH: /app/data/llmguard.sqlite3
+      LLMGUARD_REQUIRE_AUTH: ${LLMGUARD_REQUIRE_AUTH:-false}
     healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"], interval: 30s, timeout: 5s, retries: 3}
   frontend:
     build: ./frontend
     ports: ["8080:80"]
     depends_on: {backend: {condition: service_healthy}}
-volumes: {llmguard-data: {}}
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["infra"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-llmguard}
+      POSTGRES_USER: ${POSTGRES_USER:-llmguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-local-only}
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    expose: ["5432"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"], interval: 10s, timeout: 5s, retries: 5}
+  redis:
+    image: redis:7-alpine
+    profiles: ["infra"]
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis-data:/data"]
+    expose: ["6379"]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 10s, timeout: 5s, retries: 5}
+  inference-worker:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    profiles: ["infra"]
+    environment:
+      LLMGUARD_DB_PATH: /app/data/llmguard.sqlite3
+      LLMGUARD_TRANSFORMER_MODEL: ${LLMGUARD_TRANSFORMER_MODEL:-protectai/deberta-v3-base-prompt-injection-v2}
+      HF_HOME: /app/model-cache
+    volumes: ["llmguard-data:/app/data", "llmguard-model-cache:/app/model-cache"]
+    command: ["python", "-m", "llmguard.worker_main"]
+volumes:
+  llmguard-data: {}
+  postgres-data: {}
+  redis-data: {}
+  llmguard-model-cache: {}

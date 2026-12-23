@@ -4,4 +4,7 @@ node_modules
 dist
 .env
 *.sqlite3
+datasets
+reports
+.git
 __pycache__

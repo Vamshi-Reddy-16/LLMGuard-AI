@@ -1,16 +1,35 @@
-# Deployment
+# Local deployment modes
 
-Local Docker deployment is defined by `docker compose up --build`. Docker execution was not available on the development machine, so that command is documented but not claimed as locally verified. For development, run the FastAPI command in the README and `npm run dev` from `frontend/`. Set external-provider variables only in a private environment and obtain explicit consent before transmitting content.
+## Minimal offline mode
 
-For local transformer experiments, install `requirements-transformer.txt`, run `python scripts/setup_transformer.py`, and keep the Hugging Face cache outside the repository. CI does not download model weights.
+```bash
+PYTHONPATH=backend .venv/bin/uvicorn llmguard.api:app --reload
+cd frontend && npm run dev
+```
 
-Run `make health` for dependency, cache, provider-configuration, backend, frontend, database, and Docker diagnostics. A Gemini key is reported only as configured/not configured; its value is never printed.
+This uses SQLite, a local process cache/rate limiter and the synchronous job
+executor. The transformer remains lazy and uses only the pinned local cache.
 
-The verified Phase 8 local runtime uses CPU for the transformer. MPS was detected but failed on this model with `Placeholder storage has not been allocated on MPS device`; set no MPS override unless that device/model issue has been independently resolved.
+## Compose topology
 
-For authenticated local development, install `argon2-cffi`, start the backend, and set `LLMGUARD_REQUIRE_AUTH=true`. Set `LLMGUARD_COOKIE_SECURE=true` only when HTTPS is actually terminated. The service remains local by default; public deployment requires an identity provider, HTTPS, rate limiting, secure secret management and a reviewed migration/backup strategy.
-## Runtime diagnostics
+`docker-compose.yml` always contains the backend/frontend pair. PostgreSQL,
+Redis and the dedicated worker are under the explicit `infra` profile:
 
-Use `make health` for dependency, cache, provider and local service diagnostics. Use `make performance` to record cold and warm offline detector timing in `evaluation/phase6_latency.json`. The transformer is lazy-loaded, reused after initialization, and does not download weights when the API receives its first request. Run `scripts/setup_transformer.py` explicitly when model acquisition is authorized.
+```bash
+docker compose --profile infra up --build
+```
 
-The validated local CPU measurement on the release workstation was cold initialization `1899.4 ms`, warm mean `29.5 ms`, median `29.4 ms`, p95 `30.9 ms` over 20 prompts. Hardware, Python, model cache and workload differences will change these values.
+Docker was not installed on the development machine during Phase 13, so image
+builds and container health checks are unverified. The profile does not embed
+credentials and does not expose PostgreSQL or Redis host ports.
+
+## Bounded local load test
+
+With the backend running:
+
+```bash
+PYTHONPATH=backend .venv/bin/python scripts/load_test.py --requests 20
+```
+
+The harness is a small local smoke measurement, not an enterprise scalability
+claim. It reports request count, error rate, mean, median, p95 and p99 latency.
