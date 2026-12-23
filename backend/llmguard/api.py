@@ -19,6 +19,9 @@ from . import reviews, workspaces, policy_lifecycle, auth, jobs
 from .model_registry import entries as model_registry_entries
 from .database import health as database_health
 from . import infra, metrics
+from .inference_worker import InferenceWorker
+
+inference_worker = InferenceWorker()
 
 DB_PATH = Path("llmguard.sqlite3")
 MAX_DOCUMENT_BYTES = 5_000_000
@@ -127,7 +130,7 @@ def readiness():
 def infrastructure_health(request: Request):
     require_identity(request)
     database = database_health()
-    return {"database": database.__dict__, "infrastructure": infra.status(), "metrics": metrics.snapshot(), "model": TransformerProvider().status().__dict__}
+    return {"database": database.__dict__, "infrastructure": infra.status(), "metrics": metrics.snapshot(), "model": TransformerProvider().status().__dict__, "worker": inference_worker.status()}
 
 @app.get("/metrics", response_class=PlainTextResponse)
 def prometheus_metrics(request: Request):
