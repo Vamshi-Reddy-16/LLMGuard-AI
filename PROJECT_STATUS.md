@@ -34,6 +34,7 @@ Phase 5 — release hardening and documentation.
 - Phase 8C: calibration diagnostics now compare sigmoid/isotonic, report reliability bins and bootstrap ECE intervals, and keep threshold selection on validation. Corrected test ECE is `0.2695` with bootstrap 95% interval `[0.1589, 0.3977]`; the 16-row test set remains too small for a strong calibration claim.
 - Phase 8D/8E/8F: Gemini environment check found no configured key and no SDK; no live request was made. Playwright CLI package is present but a local browser binary/access host was not available, so browser interactions/screenshots remain unverified. Docker is unavailable. `scripts/healthcheck.py` and `Makefile` commands added.
 - Phase 9A: strict configurable policy profiles, deterministic policy traces, and policy API endpoints added. Backend tests: `26 passed`.
+- Phase 9B: local TF-IDF RAG demo corpus, deterministic top-k retrieval, passage security inspection, policy filtering, raw-vs-reviewed context output, and controlled fixture tests added. Backend tests: `28 passed`.
 
 ## Not yet verified
 

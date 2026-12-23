@@ -13,6 +13,7 @@ from .calibration import decide
 from .gateway import GatewayRequest, inspect as inspect_gateway
 from .transformer import TransformerProvider
 from .policy import PROFILES, evaluate_policy
+from .rag_demo import secure_retrieve
 
 DB_PATH = Path("llmguard.sqlite3")
 app = FastAPI(title="LLMGuard AI", version="0.3.0", description="Prompt injection risk analysis; detection is not authorization.")
@@ -68,6 +69,10 @@ def policies(): return {"policies":[{"policy_id":k,"config":v} for k,v in PROFIL
 def evaluate_policy_endpoint(policy_id: str, payload: dict):
     try: return evaluate_policy(policy_id,payload,payload.get('source','prompt'))
     except ValueError as exc: raise HTTPException(422,str(exc))
+@app.post("/api/v1/rag/demo")
+def rag_demo(payload: dict):
+    try: return secure_retrieve(str(payload.get('query','')),int(payload.get('top_k',3)),str(payload.get('policy_id','rag_retrieval')))
+    except (ValueError,TypeError) as exc: raise HTTPException(422,str(exc))
 @app.post("/gateway/v1/inspect")
 def gateway(req: GatewayRequest):
     try: return inspect_gateway(req)
