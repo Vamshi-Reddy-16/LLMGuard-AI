@@ -7,3 +7,5 @@ React/Vite UI -> FastAPI/Pydantic -> ensemble -> rules + classical model
                                       |-> SQLite scan history
 untrusted TXT/PDF --------------------+
 ```
+
+The transformer provider is lazy and local-only by default. If `transformers`/`torch` and local weights are absent, the response is explicitly `unavailable`; no download or fabricated transformer result occurs.
