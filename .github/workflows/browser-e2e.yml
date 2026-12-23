@@ -22,7 +22,7 @@ jobs:
       - working-directory: frontend
         run: npm install --no-save --no-package-lock playwright@1.51.1
       - working-directory: frontend
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - working-directory: frontend
         run: npx playwright test
       - name: Upload sanitized browser artifacts

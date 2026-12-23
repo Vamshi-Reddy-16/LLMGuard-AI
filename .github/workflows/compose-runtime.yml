@@ -14,6 +14,8 @@ jobs:
     env:
       LLMGUARD_JOB_MODE: redis
       LLMGUARD_REQUIRE_AUTH: false
+      LLMGUARD_COOKIE_SECURE: false
+      LLMGUARD_FRONTEND_ORIGIN: http://127.0.0.1:8080
     steps:
       - uses: actions/checkout@v4
       - name: Validate Compose
