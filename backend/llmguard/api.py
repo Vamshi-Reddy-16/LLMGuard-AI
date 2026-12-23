@@ -26,6 +26,7 @@ from .dlp import inspect as inspect_sensitive
 from . import context_security
 from . import approvals
 from .multi_agent import SecureWorkflow
+from .research.experiments import ensure as experiments_ensure,create as experiment_create,get as experiment_get
 from .logging_utils import configure_logging
 
 configure_logging()
@@ -111,6 +112,7 @@ def db():
     ToolFirewall(conn).ensure()
     context_security.ensure(conn)
     approvals.ensure(conn)
+    experiments_ensure(conn)
     return conn
 def save(kind: str, result: dict, project_id: Optional[str] = None) -> str:
     scan_id = str(uuid.uuid4())
@@ -448,6 +450,20 @@ def research_summary(request: Request):
         path=Path('reports')/name
         return json.loads(path.read_text()) if path.exists() else None
     return {'baseline':read('research-baseline.json'),'classical':read('classical-model-comparison.json'),'embeddings':read('embedding-evaluation.json'),'robustness':read('robustness-evaluation.json'),'ablation':read('ablation-results.json')}
+
+@app.post('/api/v1/research/experiments',status_code=201)
+def register_experiment(payload:dict,request:Request):
+    require_identity(request);project_id=str(payload.get('project_id',''));authorize_project_request(request,project_id,'analytics:read');conn=db();project=conn.execute('SELECT organization_id FROM projects WHERE project_id=?',(project_id,)).fetchone()
+    if not project:conn.close();raise HTTPException(404,'project not found')
+    try:return experiment_create(conn,project[0],project_id,payload)
+    except ValueError as exc:raise HTTPException(422,str(exc))
+    finally:conn.close()
+
+@app.get('/api/v1/research/experiments/{experiment_id}')
+def get_experiment(experiment_id:str,request:Request):
+    require_identity(request);conn=db();item=experiment_get(conn,experiment_id)
+    if not item:conn.close();raise HTTPException(404,'experiment not found')
+    authorize_project_request(request,item['project_id'],'analytics:read');conn.close();return item
 
 @app.post("/api/v1/projects", status_code=201)
 def create_project(payload: dict):
