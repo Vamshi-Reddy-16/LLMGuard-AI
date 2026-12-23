@@ -15,6 +15,7 @@ Phase 5 — release hardening and documentation.
 - CLI smoke test: a controlled prompt produced high risk with R001 and R003 evidence spans.
 - Phase 2: ensemble and transformer-provider contract implemented; no transformer metrics are claimed because weights were not evaluated.
 - Phase 3: FastAPI endpoints, SQLite scan history, TXT/PDF scanning, size/type limits, and API tests verified (`8 passed`).
+- Phase 4: responsive React/Vite dashboard with prompt analysis, evidence highlighting, history, settings, theme toggle, loading/error/empty states, and live API integration; production build verified.
 
 ## Not yet verified
 
