@@ -3,7 +3,7 @@ from __future__ import annotations
 import json, sqlite3, uuid
 from pathlib import Path
 from typing import List, Optional
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile, Query
 from pydantic import BaseModel, Field
 from .ensemble import analyze
 from .rules import rule_report
@@ -18,6 +18,9 @@ class BatchRequest(BaseModel):
     texts: List[str] = Field(min_length=1, max_length=100)
 class ContextualRequest(PromptRequest):
     external_consent: bool = False
+class RagRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=10_000)
+    retrieved_context: str = Field(min_length=1, max_length=100_000)
 class ScanResponse(BaseModel):
     scan_id: str
     kind: str
@@ -46,13 +49,16 @@ def prompt(req: PromptRequest):
 @app.post("/api/v1/analyze/batch")
 def batch(req: BatchRequest):
     results = [analyze(text) for text in req.texts]
-    return {"results": [{"scan_id": save("batch", item), "result": item} for item in results]}
+    saved = [{"scan_id": save("batch", item), "result": item} for item in results]
+    return {"results": saved, "summary": {"count": len(saved), "risk_levels": {level: sum(x["result"]["risk_level"]==level for x in saved) for level in ("low","moderate","high","critical")}}}
 @app.post("/api/v1/analyze/rag-context")
-def rag_context(req: PromptRequest):
-    result = analyze(req.text); result["recommendation"] = "Keep retrieved text in a data-only boundary; do not execute embedded instructions."
+def rag_context(req: RagRequest):
+    result = analyze(req.retrieved_context); result["query"] = req.query
+    result["pipeline"] = [{"stage":"query","status":"accepted"},{"stage":"retrieval","status":"local_context_received"},{"stage":"security_analysis","status":"complete"},{"stage":"policy_decision","status":"advisory_only"},{"stage":"answer_preparation","status":"blocked_until_downstream_policy" if result["risk_level"] in {"high","critical"} else "review_required"}]
+    result["recommendation"] = "Keep retrieved text in a data-only boundary; exclude suspicious passages and require downstream policy review. Reviewed context is not guaranteed safe."
     return {"scan_id": save("rag_context", result), "kind": "rag_context", "result": result}
 @app.post("/api/v1/analyze/document")
-async def document(file: UploadFile = File(...)):
+async def document(file: UploadFile = File(...), chunk_size: int = Query(2000, ge=200, le=10_000)):
     if file.content_type not in {"text/plain", "application/pdf"}: raise HTTPException(415, "Only TXT and PDF uploads are supported")
     data = await file.read(5_000_001)
     if len(data) > 5_000_000: raise HTTPException(413, "Document exceeds 5 MB limit")
@@ -63,9 +69,9 @@ async def document(file: UploadFile = File(...)):
             text = "\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(data)).pages)
         except Exception as exc: raise HTTPException(422, f"PDF extraction failed: {type(exc).__name__}")
     else: text = data.decode("utf-8", errors="replace")
-    chunks = [text[i:i+2000] for i in range(0, len(text), 2000)] or [""]
+    chunks = [text[i:i+chunk_size] for i in range(0, len(text), chunk_size)] or [""]
     findings = [{"chunk_index": i, "result": analyze(chunk)} for i, chunk in enumerate(chunks)]
-    result = {"filename": file.filename, "chunks": findings, "retention": "raw content is not persisted by the API"}
+    result = {"filename": file.filename, "chunk_size": chunk_size, "extraction_complete": bool(text), "chunks": findings, "retention": "raw content is not persisted by the API"}
     return {"scan_id": save("document", result), "kind": "document", "result": result}
 @app.get("/api/v1/scans")
 def scans():
@@ -76,6 +82,10 @@ def scan(scan_id: str):
     conn=db(); row=conn.execute("SELECT id,kind,result,created_at FROM scans WHERE id=?", (scan_id,)).fetchone(); conn.close()
     if not row: raise HTTPException(404, "Scan not found")
     return {"scan_id": row[0], "kind": row[1], "result": json.loads(row[2]), "created_at": row[3]}
+@app.get("/api/v1/scans/{scan_id}/report")
+def report(scan_id: str):
+    item=scan(scan_id)
+    return {"report_title":"LLMGuard AI security report", "scan_id":scan_id, "timestamp":item["created_at"], "source_type":item["kind"], "result":item["result"], "recommended_actions":["Review evidence before allowing downstream actions.","Keep untrusted context in a data-only boundary."], "limitations":"This report contains risk indicators, not proof of an incident."}
 @app.delete("/api/v1/scans/{scan_id}", status_code=204)
 def delete_scan(scan_id: str):
     conn=db(); cur=conn.execute("DELETE FROM scans WHERE id=?", (scan_id,)); conn.commit(); conn.close()
