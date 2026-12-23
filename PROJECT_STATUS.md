@@ -38,6 +38,7 @@ Phase 5 — release hardening and documentation.
 - Phase 9C: append-only review records, state transitions, review event history, user-controlled scan deletion, and review API endpoints added. Backend tests: `30 passed`.
 - Phase 9D: SDK expanded with RAG, policy, health, review, context-manager, and unavailable-state support. Three local examples ran against the live FastAPI backend; backend tests: `31 passed`.
 - Phase 9E: full 3,211-row independent test split evaluation completed without external training/tuning. Transformer accuracy `0.9483`, macro F1 `0.9351`, mean/median/p95 latency `42.4/32.4/89.5 ms`; rule-or-transformer ensemble accuracy `0.9520`, macro F1 `0.9396`, review disagreement rate `52.6%`.
+- Phase 9F: existing React workspace extended with live Policy Studio and Security Review Center navigation backed by policy/review APIs. Frontend build and backend regression suite pass.
 
 ## Not yet verified
 
