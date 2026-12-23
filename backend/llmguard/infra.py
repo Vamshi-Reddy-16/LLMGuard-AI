@@ -72,6 +72,23 @@ class RateLimiter:
             return True
 
 
+class RedisRateLimiter:
+    """Atomic fixed-window limiter; failures are explicit and never authorize."""
+
+    def __init__(self, client: Any, limit: int = 120, window_seconds: int = 60) -> None:
+        self.client, self.limit, self.window = client, limit, window_seconds
+
+    def allow(self, key: str) -> bool:
+        bucket = f"llmguard:ratelimit:{key}:{int(time.time() // self.window)}"
+        try:
+            count = int(self.client.incr(bucket))
+            if count == 1:
+                self.client.expire(bucket, self.window + 1)
+            return count <= self.limit
+        except Exception:
+            return False
+
+
 cache = ScopedCache()
 rate_limiter = RateLimiter(int(os.getenv("LLMGUARD_RATE_LIMIT", "120")), int(os.getenv("LLMGUARD_RATE_WINDOW", "60")))
 

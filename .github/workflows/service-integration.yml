@@ -46,4 +46,4 @@ jobs:
       - name: Redis connectivity smoke
         env:
           REDIS_URL: redis://127.0.0.1:6379/0
-        run: python -c "import os, redis; client=redis.Redis.from_url(os.environ['REDIS_URL'], decode_responses=True); client.set('phase17:health','ok', ex=30); assert client.get('phase17:health') == 'ok'; print('redis integration passed')"
+        run: PYTHONPATH=backend pytest -q backend/tests/integration/test_redis.py
