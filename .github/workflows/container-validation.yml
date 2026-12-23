@@ -1,0 +1,37 @@
+name: container-validation
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['backend/**', 'frontend/**', 'docker-compose.yml', '.dockerignore', '.github/workflows/container-validation.yml']
+  push:
+    branches: [main]
+    paths: ['backend/**', 'frontend/**', 'docker-compose.yml', '.dockerignore', '.github/workflows/container-validation.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Validate Compose structure
+        run: docker compose config
+      - name: Build backend without pushing
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          push: false
+          tags: llmguard/backend:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+      - name: Build frontend without pushing
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: false
+          tags: llmguard/frontend:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0
+
+- Added deployment-readiness diagnostics, cloud architecture decisions and measured local resource observations.
+- Added disposable PostgreSQL transaction tests and Redis metadata-queue/rate-limit integration tests for service-backed CI; the mature API repository path remains explicitly SQLite until migrated.
+- Hardened Docker images with non-root runtime users, health checks, loopback-bound Compose ports, internal-only data services and an Nginx frontend proxy.
+- Added Terraform AWS networking, security and optional compute modules with secure defaults, no automatic apply, and CI validation.
+- Added Playwright smoke workflows, manual cloud-release validation, SQLite backup/restore integrity tooling, AWS cost assumptions and operations runbooks.
+- No AWS resources were provisioned; Docker, local services and local browser execution remain unverified on the release workstation.
+
 ## 1.6.0
 
 - Added a technical-debt audit and reproducible MLOps architecture documentation.

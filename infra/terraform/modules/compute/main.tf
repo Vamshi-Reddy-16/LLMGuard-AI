@@ -1,10 +1,30 @@
-variable "name" { type = string }
-variable "subnet_id" { type = string }
-variable "security_group_id" { type = string }
-variable "ami_id" { type = string }
-variable "instance_type" { type = string }
-variable "enabled" { type = bool }
-variable "tags" { type = map(string) }
+variable "name" {
+  type = string
+}
+
+variable "subnet_id" {
+  type = string
+}
+
+variable "security_group_id" {
+  type = string
+}
+
+variable "ami_id" {
+  type = string
+}
+
+variable "instance_type" {
+  type = string
+}
+
+variable "enabled" {
+  type = bool
+}
+
+variable "tags" {
+  type = map(string)
+}
 
 resource "aws_instance" "this" {
   count                       = var.enabled ? 1 : 0

@@ -6,7 +6,7 @@ LLMGuard AI is an offline-first research platform for detecting prompt-injection
 
 ## Status
 
-v1.6.0 extends the platform with a reproducible MLOps lifecycle: semantic embedding experiments, row-level benchmark comparisons, DVC-managed local stages, MLflow tracking, bounded Optuna candidate search, governed model promotion and rollback, champion/challenger comparison, and privacy-preserving drift diagnostics. See [PROJECT_STATUS.md](PROJECT_STATUS.md), [docs/mlops-architecture.md](docs/mlops-architecture.md), and [docs/model-governance.md](docs/model-governance.md). No detector, model gate, or fixture result is a production security guarantee.
+v1.7.0 extends the platform with cloud-ready infrastructure: deployment readiness diagnostics, service-backed PostgreSQL/Redis CI fixtures, safe broker metadata contracts, non-root Docker topology, Terraform AWS modules, gated validation workflows, browser smoke tests, backup verification and cost-aware AWS deployment documentation. See [PROJECT_STATUS.md](PROJECT_STATUS.md), [docs/deployment-readiness.md](docs/deployment-readiness.md), and [docs/cloud-architecture.md](docs/cloud-architecture.md). No detector, model gate, or fixture result is a production security guarantee.
 
 ## Phase 1 quick start
 
@@ -73,6 +73,29 @@ Phase 9 adds deterministic policy profiles, a local secure-RAG demonstration at 
 
 See [docs/release-checklist.md](docs/release-checklist.md) and [docs/model-card.md](docs/model-card.md).
 The v1.6 verification record is in [docs/release-v1.6.md](docs/release-v1.6.md).
+
+## Phase 17 cloud-ready release
+
+The v1.7 release prepares a small, secure deployment path without provisioning
+cloud resources. It includes loopback-bound Compose ports, internal-only
+PostgreSQL/Redis services, non-root container images, an Nginx API/SPA proxy,
+Terraform networking/security/optional-compute modules with compute disabled by
+default, service-backed integration workflows, browser E2E workflow definitions,
+SQLite backup/restore verification, and AWS cost/cleanup guidance.
+
+Run the safe local checks:
+
+```bash
+make infrastructure-audit
+make backend-test
+make frontend-build
+PYTHONPATH=backend .venv/bin/python scripts/backup_database.py --destination backups/llmguard-backup.sqlite3
+PYTHONPATH=backend .venv/bin/python scripts/verify_backup.py backups/llmguard-backup.sqlite3
+```
+
+Docker builds, PostgreSQL/Redis server execution, browser interaction and AWS
+provisioning remain environment- or authorization-dependent. No AWS keys,
+Terraform state, deployment URL or resource identifier is included.
 
 ## Phase 11 developer platform
 

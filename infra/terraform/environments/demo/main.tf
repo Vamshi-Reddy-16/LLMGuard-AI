@@ -14,21 +14,21 @@ provider "aws" {
 }
 
 module "networking" {
-  source             = "../../modules/networking"
-  name               = var.name
-  vpc_cidr           = var.vpc_cidr
-  public_subnet_cidr = var.public_subnet_cidr
+  source              = "../../modules/networking"
+  name                = var.name
+  vpc_cidr            = var.vpc_cidr
+  public_subnet_cidr  = var.public_subnet_cidr
   private_subnet_cidr = var.private_subnet_cidr
-  availability_zone  = var.availability_zone
-  tags               = var.tags
+  availability_zone   = var.availability_zone
+  tags                = var.tags
 }
 
 module "security" {
-  source              = "../../modules/security"
-  name                = var.name
-  vpc_id              = module.networking.vpc_id
+  source               = "../../modules/security"
+  name                 = var.name
+  vpc_id               = module.networking.vpc_id
   public_ingress_cidrs = var.public_ingress_cidrs
-  tags                = var.tags
+  tags                 = var.tags
 }
 
 module "compute" {

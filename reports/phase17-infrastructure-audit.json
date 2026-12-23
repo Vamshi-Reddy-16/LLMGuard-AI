@@ -34,8 +34,8 @@
   },
   "observed_sizes_bytes": {
     "models": 11548,
-    "frontend/dist": 260627,
-    "reports": 40828,
+    "frontend/dist": 260641,
+    "reports": 42326,
     "llmguard.sqlite3": 1228800
   },
   "capability_matrix": {

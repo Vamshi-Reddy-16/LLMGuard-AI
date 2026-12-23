@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 16 — v1.6 end-to-end MLOps platform release.
+Phase 17 — v1.7 cloud-ready infrastructure release.
 
 ## Verified
 
@@ -134,3 +134,25 @@ improvement (best validation macro F1 `0.3333`), so no improvement claim is made
 Not verified here: PostgreSQL server integration, Redis server integration,
 broker-backed distributed workers, Docker execution, and interactive browser QA.
 Standard CI does not download research weights or require optional services.
+
+# Phase 17 status
+
+Implemented and pushed:
+
+- deployment-readiness capability matrix and local resource audit;
+- disposable PostgreSQL transaction/rollback integration test and service-backed
+  PostgreSQL/Redis GitHub Actions workflow;
+- safe Redis metadata broker contract, atomic Redis rate limiter and worker
+  heartbeat primitive; the API remains on its verified bounded local executor;
+- non-root backend/frontend container images, internal-only Compose data services,
+  health checks and SPA/API reverse proxy;
+- modular no-apply Terraform AWS demo modules and Terraform validation workflow;
+- Playwright smoke-test definition and ephemeral Chromium CI workflow;
+- SQLite backup, read-only integrity and foreign-key verification scripts;
+- AWS deployment/cost/cleanup documentation and operations runbook.
+
+Local Phase 17 evidence: infrastructure audit completed, frontend production
+build passed, backup/restore test passed, and the existing backend suite remains
+the release baseline. PostgreSQL, Redis, Docker, Terraform and browser binaries
+are unavailable on this workstation, so their service-backed CI workflows are
+the required verification path. AWS was not provisioned.

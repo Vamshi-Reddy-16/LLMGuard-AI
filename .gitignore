@@ -23,4 +23,5 @@ dist/
 .dvc/cache/
 .dvc/tmp/
 mlruns/
+infra/terraform/**/.terraform/
 

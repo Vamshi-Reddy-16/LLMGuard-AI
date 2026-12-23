@@ -1,9 +1,26 @@
-variable "name" { type = string }
-variable "vpc_cidr" { type = string }
-variable "public_subnet_cidr" { type = string }
-variable "private_subnet_cidr" { type = string }
-variable "availability_zone" { type = string }
-variable "tags" { type = map(string) }
+variable "name" {
+  type = string
+}
+
+variable "vpc_cidr" {
+  type = string
+}
+
+variable "public_subnet_cidr" {
+  type = string
+}
+
+variable "private_subnet_cidr" {
+  type = string
+}
+
+variable "availability_zone" {
+  type = string
+}
+
+variable "tags" {
+  type = map(string)
+}
 
 resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr

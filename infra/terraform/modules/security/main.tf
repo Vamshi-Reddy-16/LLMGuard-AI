@@ -1,7 +1,18 @@
-variable "name" { type = string }
-variable "vpc_id" { type = string }
-variable "public_ingress_cidrs" { type = list(string) }
-variable "tags" { type = map(string) }
+variable "name" {
+  type = string
+}
+
+variable "vpc_id" {
+  type = string
+}
+
+variable "public_ingress_cidrs" {
+  type = list(string)
+}
+
+variable "tags" {
+  type = map(string)
+}
 
 resource "aws_security_group" "application" {
   name        = "${var.name}-application"
