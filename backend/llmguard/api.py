@@ -94,6 +94,16 @@ def require_project_in_org(request: Request, organization_id: str, project_id: s
     if not row: raise HTTPException(404, "project not found")
     return identity
 
+def authorize_project_request(request: Request, project_id: str, permission: str = "scan:read") -> None:
+    identity = getattr(request.state, "identity", None)
+    if not identity: return
+    conn = db(); row = conn.execute("SELECT organization_id FROM projects WHERE project_id=?", (project_id,)).fetchone()
+    allowed = bool(row and row[0] and auth.has_permission(conn, identity["user_id"], row[0], permission)); conn.close()
+    if not allowed: raise HTTPException(403, "project is outside the authenticated organization scope")
+
+def accessible_project_ids(conn: sqlite3.Connection, user_id: str) -> list[str]:
+    return [row[0] for row in conn.execute("SELECT p.project_id FROM projects p JOIN memberships m ON m.organization_id=p.organization_id WHERE m.user_id=? AND m.status='active'", (user_id,)).fetchall()]
+
 @app.get("/api/health")
 def health(): return {"status": "ok", "offline_detector": True}
 
@@ -228,8 +238,14 @@ def auth_project(request: Request, required_scope: str | None = None) -> str:
     conn.close(); return project_id
 
 @app.get("/api/v1/projects")
-def projects():
-    conn = db(); result = workspaces.list_projects(conn); conn.close(); return {"projects": result}
+def projects(request: Request):
+    conn = db()
+    identity = getattr(request.state, "identity", None)
+    result = workspaces.list_projects(conn)
+    if identity:
+        allowed = set(accessible_project_ids(conn, identity["user_id"]))
+        result = [item for item in result if item.get("project_id") in allowed]
+    conn.close(); return {"projects": result}
 
 @app.post("/api/v1/projects", status_code=201)
 def create_project(payload: dict):
@@ -241,13 +257,15 @@ def create_project(payload: dict):
     finally: conn.close()
 
 @app.get("/api/v1/projects/{project_id}")
-def get_project(project_id: str):
+def get_project(project_id: str, request: Request):
+    authorize_project_request(request, project_id, "scan:read")
     conn = db(); result = workspaces.project(conn, project_id); conn.close()
     if not result: raise HTTPException(404, "project not found")
     return result
 
 @app.get("/api/v1/projects/{project_id}/credentials")
 def credentials(project_id: str, request: Request):
+    authorize_project_request(request, project_id, "credential:manage")
     conn = db()
     project = workspaces.project(conn, project_id)
     if not project: conn.close(); raise HTTPException(404, "project not found")
@@ -256,6 +274,7 @@ def credentials(project_id: str, request: Request):
 
 @app.post("/api/v1/projects/{project_id}/credentials", status_code=201)
 def create_credential(project_id: str, payload: dict, request: Request):
+    authorize_project_request(request, project_id, "credential:manage")
     conn = db()
     try:
         project = workspaces.project(conn, project_id)
@@ -269,6 +288,7 @@ def create_credential(project_id: str, payload: dict, request: Request):
 
 @app.delete("/api/v1/projects/{project_id}/credentials/{key_id}", status_code=204)
 def revoke_credential(project_id: str, key_id: str, request: Request):
+    authorize_project_request(request, project_id, "credential:manage")
     conn = db()
     project = workspaces.project(conn, project_id)
     if project and project.get("organization_id"): require_org_permission(request, project["organization_id"], "credential:manage")
@@ -352,13 +372,15 @@ def gateway(req: GatewayRequest, request: Request):
         conn = db(); workspaces.record_usage(conn, project_id, "/gateway/v1/inspect", "failed", (time.perf_counter() - started) * 1000, 0); conn.close(); raise HTTPException(422,str(exc))
 
 @app.get("/api/v1/projects/{project_id}/monitoring")
-def project_monitoring(project_id: str):
+def project_monitoring(project_id: str, request: Request):
+    authorize_project_request(request, project_id, "analytics:read")
     conn = db()
     if not workspaces.project(conn, project_id): conn.close(); raise HTTPException(404, "project not found")
     result = workspaces.usage(conn, project_id); conn.close(); return result
 
 @app.post("/api/v1/projects/{project_id}/playground", status_code=201)
-def playground(project_id: str, payload: dict):
+def playground(project_id: str, payload: dict, request: Request):
+    authorize_project_request(request, project_id, "scan:run")
     text = payload.get("text")
     if not isinstance(text, str) or not text.strip() or len(text) > 100_000: raise HTTPException(422, "text must be 1-100000 characters")
     policy_id = str(payload.get("policy_id", "general_assistant"))
@@ -406,45 +428,63 @@ async def document(file: UploadFile = File(...), chunk_size: int = Query(2000, g
     result = {"filename": Path(file.filename or "upload").name, "chunk_size": chunk_size, "extraction_complete": bool(text), "chunks": findings, "retention": "raw content is not persisted by the API"}
     return {"scan_id": save("document", result), "kind": "document", "result": result}
 @app.get("/api/v1/scans")
-def scans():
-    conn=db(); rows=conn.execute("SELECT id,kind,result,created_at FROM scans ORDER BY created_at DESC LIMIT 100").fetchall(); conn.close()
+def scans(request: Request):
+    conn=db(); identity = getattr(request.state, "identity", None)
+    if identity:
+        ids = accessible_project_ids(conn, identity["user_id"])
+        rows = conn.execute("SELECT id,kind,result,created_at FROM scans WHERE project_id IN (%s) ORDER BY created_at DESC LIMIT 100" % (','.join('?' for _ in ids) or "NULL"), ids).fetchall() if ids else []
+    else:
+        rows=conn.execute("SELECT id,kind,result,created_at FROM scans ORDER BY created_at DESC LIMIT 100").fetchall()
+    conn.close()
     return {"scans": [{"scan_id": r[0], "kind": r[1], "result": json.loads(r[2]), "created_at": r[3]} for r in rows]}
 @app.get("/api/v1/scans/{scan_id}")
-def scan(scan_id: str):
+def scan(scan_id: str, request: Request):
     conn=db(); row=conn.execute("SELECT id,kind,result,created_at FROM scans WHERE id=?", (scan_id,)).fetchone(); conn.close()
     if not row: raise HTTPException(404, "Scan not found")
+    if getattr(request.state, "identity", None):
+        conn=db(); project_row=conn.execute("SELECT project_id FROM scans WHERE id=?", (scan_id,)).fetchone(); allowed=bool(project_row and project_row[0] in accessible_project_ids(conn, request.state.identity["user_id"])); conn.close()
+        if not allowed: raise HTTPException(403, "scan is outside the authenticated organization scope")
     return {"scan_id": row[0], "kind": row[1], "result": json.loads(row[2]), "created_at": row[3]}
 @app.get("/api/v1/scans/{scan_id}/report")
-def report(scan_id: str):
-    item=scan(scan_id)
+def report(scan_id: str, request: Request):
+    item=scan(scan_id, request)
     return {"report_title":"LLMGuard AI security report", "scan_id":scan_id, "timestamp":item["created_at"], "source_type":item["kind"], "result":item["result"], "recommended_actions":["Review evidence before allowing downstream actions.","Keep untrusted context in a data-only boundary."], "limitations":"This report contains risk indicators, not proof of an incident."}
 @app.delete("/api/v1/scans/{scan_id}", status_code=204)
-def delete_scan(scan_id: str):
-    conn=db(); reviews.ensure(conn); cur=conn.execute("DELETE FROM scans WHERE id=?", (scan_id,)); conn.execute("DELETE FROM reviews WHERE scan_id=?",(scan_id,)); conn.commit(); conn.close()
+def delete_scan(scan_id: str, request: Request):
+    scan(scan_id, request); conn=db(); reviews.ensure(conn); cur=conn.execute("DELETE FROM scans WHERE id=?", (scan_id,)); conn.execute("DELETE FROM reviews WHERE scan_id=?",(scan_id,)); conn.commit(); conn.close()
     if cur.rowcount == 0: raise HTTPException(404, "Scan not found")
 @app.get("/api/v1/dashboard/summary")
-def summary():
-    items=scans()["scans"]; levels={x:0 for x in ("low","moderate","high","critical")}
+def summary(request: Request):
+    items=scans(request)["scans"]; levels={x:0 for x in ("low","moderate","high","critical")}
     for item in items: levels[item["result"].get("risk_level", "low")]=levels.get(item["result"].get("risk_level", "low"),0)+1
     return {"scan_count": len(items), "risk_distribution": levels, "synthetic_data": True}
 @app.post("/api/v1/scans/{scan_id}/reviews")
 def create_review(scan_id:str, payload:dict, request: Request):
-    try: scan(scan_id)
+    try: scan(scan_id, request)
     except HTTPException: raise
     return reviews.create(scan_id,str(payload.get('notes','')),auth_project(request))
 @app.get("/api/v1/reviews")
 def list_reviews(request: Request):
     project_id = request.headers.get("X-LLMGuard-Project")
     items = reviews.list_reviews()
+    identity = getattr(request.state, "identity", None)
+    if identity:
+        conn = db(); allowed = set(accessible_project_ids(conn, identity["user_id"])); conn.close()
+        items = [item for item in items if item.get("project_id") in allowed]
     return {'reviews':[item for item in items if not project_id or item.get('project_id') == project_id]}
 @app.get("/api/v1/reviews/{review_id}")
-def get_review(review_id:str):
+def get_review(review_id:str, request: Request):
     item=reviews.get(review_id)
     if not item: raise HTTPException(404,'Review not found')
+    scan(item['scan_id'], request)
     return item
 @app.patch("/api/v1/reviews/{review_id}")
-def update_review(review_id:str,payload:dict):
-    try: return reviews.transition(review_id,str(payload.get('status','')),str(payload.get('notes','')),str(payload.get('rationale','')))
+def update_review(review_id:str,payload:dict,request: Request):
+    try:
+        item=reviews.get(review_id)
+        if not item: raise KeyError('review not found')
+        scan(item['scan_id'], request)
+        return reviews.transition(review_id,str(payload.get('status','')),str(payload.get('notes','')),str(payload.get('rationale','')))
     except KeyError: raise HTTPException(404,'Review not found')
     except ValueError as exc: raise HTTPException(422,str(exc))
 @app.get("/api/v1/evaluation")
