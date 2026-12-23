@@ -32,6 +32,8 @@ evaluate-drift:
 	PYTHONPATH=backend .venv/bin/python scripts/evaluate_drift.py
 mlops-smoke:
 	PYTHONPATH=backend .venv/bin/python scripts/mlops_smoke.py
+infrastructure-audit:
+	PYTHONPATH=backend .venv/bin/python scripts/infrastructure_audit.py
 start-backend:
 	PYTHONPATH=backend .venv/bin/uvicorn llmguard.api:app --reload
 start-frontend:

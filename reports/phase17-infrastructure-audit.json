@@ -1,0 +1,55 @@
+{
+  "version": "phase17-infrastructure-audit-v1",
+  "platform": {
+    "system": "Darwin",
+    "release": "27.3.0",
+    "machine": "arm64",
+    "python": "3.9.6"
+  },
+  "tools": {
+    "docker": {
+      "available": false
+    },
+    "terraform": {
+      "available": false
+    },
+    "psql": {
+      "available": false
+    },
+    "redis-cli": {
+      "available": false
+    },
+    "chromium": {
+      "available": false
+    },
+    "google-chrome": {
+      "available": false
+    }
+  },
+  "optional_python": {
+    "sqlalchemy": true,
+    "psycopg": false,
+    "redis": false,
+    "playwright": false
+  },
+  "observed_sizes_bytes": {
+    "models": 11548,
+    "frontend/dist": 260627,
+    "reports": 40828,
+    "llmguard.sqlite3": 1228800
+  },
+  "capability_matrix": {
+    "sqlite_local": "implemented_and_verified",
+    "postgresql_server": "implemented_configuration_unverified_here",
+    "redis_server": "implemented_fallback_only_unverified_here",
+    "broker_workers": "local_thread_executor_only_unverified_distributed_mode",
+    "docker_runtime": "configuration_present_unverified_here",
+    "browser_qa": "test_plan_unverified_no_local_browser",
+    "mcp": "controlled_compatibility_simulation",
+    "aws": "architecture_only_no_resources_provisioned"
+  },
+  "limitations": [
+    "This script is diagnostic only and never provisions cloud resources.",
+    "SQLite-backed application repositories remain the verified persistence path; SQLAlchemy health is a separate portability boundary."
+  ]
+}
