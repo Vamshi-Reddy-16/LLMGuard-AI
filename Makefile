@@ -8,6 +8,8 @@ evaluate-offline:
 	PYTHONPATH=backend .venv/bin/python -m llmguard.evaluation
 health:
 	PYTHONPATH=backend .venv/bin/python scripts/healthcheck.py
+database-health:
+	PYTHONPATH=backend .venv/bin/python scripts/database_health.py
 performance:
 	PYTHONPATH=backend .venv/bin/python -m llmguard.performance
 runtime-smoke:
