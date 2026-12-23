@@ -1,0 +1,25 @@
+{
+  "identical": {
+    "state": "normal",
+    "reference_count": 100,
+    "current_count": 100,
+    "js_divergence": 0.0,
+    "psi": 0.0,
+    "recommendation": "continue monitoring"
+  },
+  "shifted_length": {
+    "state": "normal",
+    "reference_count": 100,
+    "current_count": 100,
+    "js_divergence": 0.03301992303461138,
+    "psi": 0.28109380320116384,
+    "recommendation": "continue monitoring"
+  },
+  "insufficient": {
+    "state": "insufficient_data",
+    "reference_count": 5,
+    "current_count": 5,
+    "recommendation": "collect more aggregate samples before interpreting drift"
+  },
+  "interpretation": "Distribution drift is not proof of model degradation; labels are required for performance claims."
+}
