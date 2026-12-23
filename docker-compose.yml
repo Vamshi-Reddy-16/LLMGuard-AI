@@ -6,6 +6,8 @@ services:
     environment:
       LLMGUARD_DB_PATH: /app/data/llmguard.sqlite3
       LLMGUARD_REQUIRE_AUTH: ${LLMGUARD_REQUIRE_AUTH:-false}
+      LLMGUARD_JOB_MODE: ${LLMGUARD_JOB_MODE:-local}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
     healthcheck: {test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"], interval: 30s, timeout: 5s, retries: 3}
   frontend:
     build: ./frontend
@@ -37,6 +39,17 @@ services:
       HF_HOME: /app/model-cache
     volumes: ["llmguard-data:/app/data", "llmguard-model-cache:/app/model-cache"]
     command: ["python", "-m", "llmguard.worker_main"]
+    depends_on: {backend: {condition: service_healthy}, redis: {condition: service_healthy}}
+    restart: unless-stopped
+  job-worker:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    profiles: ["infra"]
+    environment:
+      LLMGUARD_DB_PATH: /app/data/llmguard.sqlite3
+      LLMGUARD_JOB_MODE: redis
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    volumes: ["llmguard-data:/app/data"]
+    command: ["python", "-m", "llmguard.distributed_worker"]
     depends_on: {backend: {condition: service_healthy}, redis: {condition: service_healthy}}
     restart: unless-stopped
 volumes:
