@@ -1,9 +1,9 @@
 """Small FastAPI application around the offline detector."""
 from __future__ import annotations
-import json, sqlite3, uuid, os, time, hmac
+import json, sqlite3, uuid, os, time, hmac, secrets
 from pathlib import Path
 from typing import List, Optional
-from fastapi import FastAPI, File, HTTPException, UploadFile, Query, Request
+from fastapi import FastAPI, File, HTTPException, UploadFile, Query, Request, Response
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -15,7 +15,7 @@ from .gateway import GatewayRequest, inspect as inspect_gateway
 from .transformer import TransformerProvider
 from .policy import PROFILES, evaluate_policy
 from .rag_demo import secure_retrieve
-from . import reviews, workspaces, policy_lifecycle
+from . import reviews, workspaces, policy_lifecycle, auth
 from .model_registry import entries as model_registry_entries
 
 DB_PATH = Path("llmguard.sqlite3")
@@ -23,6 +23,7 @@ MAX_DOCUMENT_BYTES = 5_000_000
 MAX_BATCH_ITEM_CHARS = 100_000
 app = FastAPI(title="LLMGuard AI", version="1.1.0", description="Prompt injection risk analysis; detection is not authorization.")
 app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("LLMGUARD_FRONTEND_ORIGIN", "http://localhost:5173")], allow_credentials=False, allow_methods=["GET","POST","PATCH","DELETE","OPTIONS"], allow_headers=["*"])
+AUTH_COOKIE = "llmguard_session"
 
 @app.middleware("http")
 async def optional_local_api_key(request: Request, call_next):
@@ -31,11 +32,22 @@ async def optional_local_api_key(request: Request, call_next):
     bearer = request.headers.get("Authorization", "")
     if bearer.startswith("Bearer "):
         conn = db()
-        auth = workspaces.authenticate(conn, bearer[7:])
+        project_auth = workspaces.authenticate(conn, bearer[7:])
         conn.close()
-        if not auth:
+        if not project_auth:
             return JSONResponse(status_code=401, content={"detail": "invalid, expired or revoked project credential"})
-        request.state.project_auth = auth
+        request.state.project_auth = project_auth
+    raw_session = request.cookies.get(AUTH_COOKIE)
+    if raw_session:
+        conn = db(); identity = auth.session(conn, raw_session); conn.close()
+        if identity: request.state.identity = identity; request.state.session_raw = raw_session
+    state_changing = request.method in {"POST", "PATCH", "DELETE", "PUT"}
+    auth_route = request.url.path.startswith("/api/v1/auth/")
+    if state_changing and raw_session and not auth_route:
+        identity = getattr(request.state, "identity", None)
+        csrf = request.headers.get("X-CSRF-Token", "")
+        if not identity or not hmac.compare_digest(auth.token_hash(csrf), identity["csrf_hash"]):
+            return JSONResponse(status_code=403, content={"detail": "CSRF validation failed"})
     protected = request.url.path.startswith(("/api/", "/gateway/")) and request.url.path != "/api/health"
     if configured and protected and not hmac.compare_digest(request.headers.get("X-LLMGuard-API-Key", ""), configured):
         return JSONResponse(status_code=401, content={"detail": "API authentication required"})
@@ -66,6 +78,7 @@ def db():
     conn.execute("CREATE TABLE IF NOT EXISTS scans (id TEXT PRIMARY KEY, kind TEXT NOT NULL, result TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP)")
     workspaces.ensure(conn)
     policy_lifecycle.ensure(conn)
+    auth.ensure(conn)
     return conn
 def save(kind: str, result: dict) -> str:
     scan_id = str(uuid.uuid4())
@@ -74,6 +87,67 @@ def save(kind: str, result: dict) -> str:
 
 @app.get("/api/health")
 def health(): return {"status": "ok", "offline_detector": True}
+
+def require_identity(request: Request) -> dict:
+    identity = getattr(request.state, "identity", None)
+    if not identity: raise HTTPException(401, "authentication required")
+    return identity
+
+def require_org_permission(request: Request, organization_id: str, permission: str) -> dict:
+    identity = require_identity(request); conn = db()
+    allowed = auth.has_permission(conn, identity["user_id"], organization_id, permission); conn.close()
+    if not allowed: raise HTTPException(403, "insufficient organization permission")
+    return identity
+
+@app.post("/api/v1/auth/register", status_code=201)
+def register(payload: dict):
+    conn = db()
+    try:
+        result = auth.register(conn, str(payload.get("email", "")), str(payload.get("display_name", "")), str(payload.get("password", "")))
+        auth.audit(conn, result["user_id"], result["organization_id"], "account.registration", "success", None)
+        return result
+    except ValueError as exc: raise HTTPException(422, str(exc))
+    finally: conn.close()
+
+@app.post("/api/v1/auth/login")
+def login(payload: dict, response: Response):
+    conn = db()
+    try:
+        user, raw, csrf = auth.login(conn, str(payload.get("email", "")), str(payload.get("password", "")))
+        auth.audit(conn, user["user_id"], None, "authentication.login", "success", None)
+        response.set_cookie(AUTH_COOKIE, raw, httponly=True, secure=os.getenv("LLMGUARD_COOKIE_SECURE", "false").lower() == "true", samesite="lax", max_age=auth.SESSION_TTL_HOURS * 3600, path="/")
+        return {"user": user, "csrf_token": csrf, "expires_in_seconds": auth.SESSION_TTL_HOURS * 3600}
+    except PermissionError:
+        raise HTTPException(401, "invalid email or password")
+    finally: conn.close()
+
+@app.post("/api/v1/auth/logout")
+def logout(request: Request, response: Response):
+    identity = require_identity(request); conn = db(); auth.revoke(conn, request.state.session_raw); auth.audit(conn, identity["user_id"], None, "authentication.logout", "success", request.headers.get("X-Request-ID")); conn.close(); response.delete_cookie(AUTH_COOKIE, path="/"); return {"status": "logged_out"}
+
+@app.get("/api/v1/auth/me")
+def me(request: Request):
+    identity = require_identity(request); conn = db(); memberships = conn.execute("SELECT organization_id,role,status FROM memberships WHERE user_id=? AND status='active'", (identity["user_id"],)).fetchall(); conn.close()
+    return {"user": identity["user"], "organizations": [{"organization_id": x[0], "role": x[1], "status": x[2]} for x in memberships]}
+
+@app.post("/api/v1/auth/password")
+def change_password(request: Request, payload: dict, response: Response):
+    identity = require_identity(request); password = str(payload.get("password", "")); auth.validate_password(password); conn = db(); conn.execute("UPDATE users SET password_hash=? WHERE user_id=?", (auth.PASSWORD_HASHER.hash(password), identity["user_id"])); auth.revoke_all(conn, identity["user_id"]); auth.audit(conn, identity["user_id"], None, "account.password_change", "success", request.headers.get("X-Request-ID")); conn.close(); response.delete_cookie(AUTH_COOKIE, path="/"); return {"status": "password_changed", "sessions_revoked": True}
+
+@app.get("/api/v1/organizations")
+def organizations(request: Request):
+    identity = require_identity(request); conn = db(); rows = conn.execute("SELECT o.organization_id,o.name,o.slug,o.status,m.role FROM organizations o JOIN memberships m ON m.organization_id=o.organization_id WHERE m.user_id=? AND m.status='active'", (identity["user_id"],)).fetchall(); conn.close(); return {"organizations": [{"organization_id": x[0], "name": x[1], "slug": x[2], "status": x[3], "role": x[4]} for x in rows]}
+
+@app.post("/api/v1/organizations", status_code=201)
+def create_organization(request: Request, payload: dict):
+    identity = require_identity(request); name = str(payload.get("name", "")).strip()
+    if not name or len(name) > 100: raise HTTPException(422, "organization name must be 1-100 characters")
+    conn = db(); oid, stamp = str(uuid.uuid4()), auth.now(); slug = name.lower().replace(" ", "-")[:40] + "-" + secrets.token_hex(3)
+    conn.execute("INSERT INTO organizations VALUES(?,?,?,?,?)", (oid, name, slug, "active", stamp)); conn.execute("INSERT INTO memberships VALUES(?,?,?,?,?,?)", (str(uuid.uuid4()), identity["user_id"], oid, "owner", "active", stamp)); auth.audit(conn, identity["user_id"], oid, "organization.creation", "success", request.headers.get("X-Request-ID")); conn.commit(); conn.close(); return {"organization_id": oid, "name": name, "slug": slug, "role": "owner"}
+
+@app.get("/api/v1/organizations/{organization_id}/members")
+def members(request: Request, organization_id: str):
+    require_org_permission(request, organization_id, "membership:manage"); conn = db(); rows = conn.execute("SELECT u.user_id,u.email,u.display_name,m.role,m.status FROM users u JOIN memberships m ON m.user_id=u.user_id WHERE m.organization_id=?", (organization_id,)).fetchall(); conn.close(); return {"members": [{"user_id": x[0], "email": x[1], "display_name": x[2], "role": x[3], "status": x[4]} for x in rows]}
 
 def auth_project(request: Request, required_scope: str | None = None) -> str:
     auth = getattr(request.state, "project_auth", None)
