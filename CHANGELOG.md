@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0
+
+- Repaired clean-environment SDK packaging and GitHub Actions installation; `sdk` is now an installable public package.
+- Added optional local API-key protection, strict document signatures/page limits, basename sanitization, batch item limits, and privacy boundary documentation.
+- Corrected external-baseline interpretation and separated raw detector disagreement from measured policy review workload.
+- Added pinned-revision, thread-safe lazy transformer loading and recorded local CPU lifecycle timings.
+- Verified 37 backend tests, frontend production build, SDK import, offline training, and CI run `verify#26` after the packaging fix.
+- Documented unverified Docker, browser screenshot, and live Gemini gates honestly.
+
 ## 0.1.0
 
 - Added synthetic grouped dataset, deterministic rules, classical benchmarks, optional transformer contract, FastAPI/RAG scanner, SQLite history, React dashboard, Docker definitions, and CI workflow.

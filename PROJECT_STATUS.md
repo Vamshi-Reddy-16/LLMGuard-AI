@@ -2,7 +2,7 @@
 
 ## Current phase
 
-Phase 5 — release hardening and documentation.
+Phase 10 — v1.0 portfolio release.
 
 ## Verified
 
@@ -43,11 +43,13 @@ Phase 5 — release hardening and documentation.
 - Phase 10C: external benchmark interpretation was corrected. The synthetic-trained majority baseline is distinct from the descriptive external-set majority comparator (always injection, accuracy `0.7481`, FPR `1.0`). The `0.5263` detector disagreement value is no longer labelled as review workload; policy-routed workload remains unmeasured from the aggregate report.
 - Phase 10D: transformer loading is now guarded by a process-level lock and uses the pinned Hugging Face revision during local loading. On this machine, the recorded offline run measured cold initialization `1899.4 ms`, warm mean `29.5 ms`, median `29.4 ms`, p95 `30.9 ms` over 20 iterations; these are machine-specific measurements, not throughput claims.
 - Phase 9G: final standard verification completed: backend `31 passed`, frontend production build passed, local SDK examples ran against FastAPI, full external report is committed, and credential/worktree checks are clean. Browser interactive QA and Docker remain unverified because those tools are unavailable.
+- Phase 10H: v1.0.0 release documentation, package version, release checklist, CI badge, and verified/unverified boundary were finalized. Final local gate: backend `37 passed`, frontend `vite build` passed, root SDK import passed, offline training passed, and no credentials were found in tracked files.
 
 ## Not yet verified
 
-- Model benchmark results and end-to-end CLI tests (pending implementation).
-- Transformer, API, frontend, Docker, and CI features (future phases).
+- Interactive browser QA and screenshots: Playwright CLI is available, but Chromium is not installed in this environment.
+- Docker execution: Docker is unavailable on the release workstation.
+- Live Gemini request: no authorized key is configured.
 
 ## Limitations
 
