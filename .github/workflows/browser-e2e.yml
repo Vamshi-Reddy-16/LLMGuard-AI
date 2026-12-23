@@ -1,6 +1,9 @@
 name: browser-e2e
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['frontend/**', 'backend/**', 'requirements.txt', '.github/workflows/browser-e2e.yml']
   pull_request:
     paths: ['frontend/**', 'backend/**', 'requirements.txt', '.github/workflows/browser-e2e.yml']
 jobs:
@@ -22,3 +25,13 @@ jobs:
         run: npx playwright install --with-deps chromium
       - working-directory: frontend
         run: npx playwright test
+      - name: Upload sanitized browser artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-release-evidence
+          path: |
+            docs/screenshots/*.png
+            frontend/test-results/
+            frontend/playwright-report/
+          if-no-files-found: ignore

@@ -1,0 +1,36 @@
+name: compose-runtime
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['docker-compose.yml', 'backend/**', 'frontend/**', 'scripts/compose_release_smoke.py', '.github/workflows/compose-runtime.yml']
+  pull_request:
+    paths: ['docker-compose.yml', 'backend/**', 'frontend/**', 'scripts/compose_release_smoke.py', '.github/workflows/compose-runtime.yml']
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    permissions: {contents: read}
+    timeout-minutes: 15
+    env:
+      LLMGUARD_JOB_MODE: redis
+      LLMGUARD_REQUIRE_AUTH: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose
+        run: docker compose --profile infra config
+      - name: Build and start isolated services
+        run: docker compose --profile infra up -d --build
+      - name: Run authenticated API and worker smoke
+        run: python3 scripts/compose_release_smoke.py
+      - name: Restart API and worker and verify health
+        run: |
+          docker compose restart backend job-worker
+          python3 scripts/compose_release_smoke.py
+      - name: Collect sanitized diagnostics on failure
+        if: failure()
+        run: |
+          docker compose --profile infra ps
+          docker compose --profile infra logs --no-color --tail=200 backend job-worker redis frontend
+      - name: Stop isolated services
+        if: always()
+        run: docker compose --profile infra down -v --remove-orphans
