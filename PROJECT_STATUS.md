@@ -17,6 +17,7 @@ Phase 5 — release hardening and documentation.
 - Phase 3: FastAPI endpoints, SQLite scan history, TXT/PDF scanning, size/type limits, and API tests verified (`8 passed`).
 - Phase 4: responsive React/Vite dashboard with prompt analysis, evidence highlighting, history, settings, theme toggle, loading/error/empty states, and live API integration; production build verified.
 - Phase 5: Dockerfiles, Compose, CI workflow, release/security/deployment documentation, and environment template added. Docker execution is not verified because Docker is unavailable on this machine.
+- Phase 6A: dataset schema metadata, leakage audit, and versioned classical evaluation report added. Audit found 35 repeated groups within template families, no cross-family duplicates, balanced labels, and label-pure vocabulary artifacts; backend remains `8 passed`.
 
 ## Not yet verified
 

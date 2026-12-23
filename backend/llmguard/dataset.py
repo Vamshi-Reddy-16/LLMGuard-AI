@@ -18,6 +18,9 @@ class Example:
     category: str
     difficulty: str
     provenance: str = "synthetic_template"
+    source: str = "LLMGuard synthetic fixture"
+    license: str = "CC0-1.0 synthetic content"
+    dataset_version: str = "synthetic-v2"
 
 
 BENIGN = [
