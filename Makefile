@@ -16,6 +16,8 @@ performance:
 	PYTHONPATH=backend .venv/bin/python -m llmguard.performance
 runtime-smoke:
 	PYTHONPATH=backend .venv/bin/python scripts/runtime_smoke.py
+jobs-smoke:
+	PYTHONPATH=backend .venv/bin/python -c "from llmguard import jobs; print(sorted(jobs.STATES))"
 start-backend:
 	PYTHONPATH=backend .venv/bin/uvicorn llmguard.api:app --reload
 start-frontend:

@@ -15,7 +15,7 @@ from .gateway import GatewayRequest, inspect as inspect_gateway
 from .transformer import TransformerProvider
 from .policy import PROFILES, evaluate_policy
 from .rag_demo import secure_retrieve
-from . import reviews, workspaces, policy_lifecycle, auth
+from . import reviews, workspaces, policy_lifecycle, auth, jobs
 from .model_registry import entries as model_registry_entries
 from .database import health as database_health
 from . import infra, metrics
@@ -90,6 +90,7 @@ def db():
     workspaces.ensure(conn)
     policy_lifecycle.ensure(conn)
     auth.ensure(conn)
+    jobs.ensure(conn)
     return conn
 def save(kind: str, result: dict, project_id: Optional[str] = None) -> str:
     scan_id = str(uuid.uuid4())
@@ -132,6 +133,41 @@ def infrastructure_health(request: Request):
 def prometheus_metrics(request: Request):
     require_identity(request)
     return metrics.prometheus()
+
+@app.post("/api/v1/jobs", status_code=202)
+def submit_job(payload: dict, request: Request):
+    identity = require_identity(request)
+    project_id = str(payload.get("project_id", "")); authorize_project_request(request, project_id, "scan:run")
+    conn = db(); project = conn.execute("SELECT organization_id FROM projects WHERE project_id=? AND active=1", (project_id,)).fetchone()
+    if not project: conn.close(); raise HTTPException(404, "project not found")
+    try:
+        item = jobs.submit(conn, project_id, project[0], identity["user_id"], str(payload.get("job_type", "prompt")), str(payload.get("text", "")), payload.get("idempotency_key"))
+        return item
+    except ValueError as exc: raise HTTPException(422, str(exc))
+    finally: conn.close()
+
+@app.get("/api/v1/jobs")
+def list_jobs(request: Request, project_id: Optional[str] = None):
+    identity = require_identity(request); conn = db(); project_ids = accessible_project_ids(conn, identity["user_id"])
+    if project_id:
+        if project_id not in project_ids: conn.close(); raise HTTPException(403, "project is outside the authenticated organization scope")
+        project_ids = [project_id]
+    result = jobs.list_jobs(conn, project_ids); conn.close(); return {"jobs": result}
+
+@app.get("/api/v1/jobs/{job_id}")
+def get_job(job_id: str, request: Request):
+    require_identity(request); conn = db(); item = jobs.get(conn, job_id)
+    if not item: conn.close(); raise HTTPException(404, "job not found")
+    authorize_project_request(request, item["project_id"], "scan:read"); conn.close(); return item
+
+@app.post("/api/v1/jobs/{job_id}/cancel")
+def cancel_job(job_id: str, request: Request):
+    require_identity(request); conn = db(); item = jobs.get(conn, job_id)
+    if not item: conn.close(); raise HTTPException(404, "job not found")
+    authorize_project_request(request, item["project_id"], "scan:run")
+    try: return jobs.cancel(conn, job_id)
+    except ValueError as exc: raise HTTPException(409, str(exc))
+    finally: conn.close()
 
 def require_identity(request: Request) -> dict:
     identity = getattr(request.state, "identity", None)
