@@ -14,21 +14,25 @@ SCOPES = {"analyze:prompt", "analyze:document", "analyze:context", "analyze:batc
 def now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
+def _add_column_if_missing(conn: sqlite3.Connection, table: str, column: str, definition: str) -> None:
+    """Make legacy SQLite upgrades safe when concurrent requests initialize the app."""
+    columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+    if column not in columns:
+        try:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+        except sqlite3.OperationalError as exc:
+            if "duplicate column name" not in str(exc).lower():
+                raise
+
 def ensure(conn: sqlite3.Connection) -> None:
     conn.execute("CREATE TABLE IF NOT EXISTS workspaces (workspace_id TEXT PRIMARY KEY, name TEXT NOT NULL, created_at TEXT NOT NULL)")
     conn.execute("CREATE TABLE IF NOT EXISTS projects (project_id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', category TEXT NOT NULL, default_policy TEXT NOT NULL, detector_config TEXT NOT NULL, provider_config TEXT NOT NULL, retention_config TEXT NOT NULL, review_config TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)")
     conn.execute("CREATE TABLE IF NOT EXISTS project_api_keys (key_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, name TEXT NOT NULL, key_prefix TEXT NOT NULL, key_hash TEXT NOT NULL UNIQUE, scopes TEXT NOT NULL, expires_at TEXT, revoked_at TEXT, created_at TEXT NOT NULL, last_used_at TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS usage_events (event_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, route TEXT NOT NULL, status TEXT NOT NULL, latency_ms REAL NOT NULL, input_chars INTEGER NOT NULL, created_at TEXT NOT NULL)")
     conn.execute("CREATE TABLE IF NOT EXISTS playground_sessions (session_id TEXT PRIMARY KEY, project_id TEXT NOT NULL, policy_id TEXT NOT NULL, detector_names TEXT NOT NULL, result_summary TEXT NOT NULL, created_at TEXT NOT NULL)")
-    columns = {row[1] for row in conn.execute("PRAGMA table_info(scans)")}
-    if "project_id" not in columns:
-        conn.execute("ALTER TABLE scans ADD COLUMN project_id TEXT")
-    project_columns = {row[1] for row in conn.execute("PRAGMA table_info(projects)")}
-    if "organization_id" not in project_columns:
-        conn.execute("ALTER TABLE projects ADD COLUMN organization_id TEXT")
-    credential_columns = {row[1] for row in conn.execute("PRAGMA table_info(project_api_keys)")}
-    if "created_by" not in credential_columns:
-        conn.execute("ALTER TABLE project_api_keys ADD COLUMN created_by TEXT")
+    _add_column_if_missing(conn, "scans", "project_id", "TEXT")
+    _add_column_if_missing(conn, "projects", "organization_id", "TEXT")
+    _add_column_if_missing(conn, "project_api_keys", "created_by", "TEXT")
     if not conn.execute("SELECT 1 FROM workspaces LIMIT 1").fetchone():
         wid, pid, stamp = str(uuid.uuid4()), str(uuid.uuid4()), now()
         conn.execute("INSERT INTO workspaces VALUES(?,?,?)", (wid, "Local workspace", stamp))

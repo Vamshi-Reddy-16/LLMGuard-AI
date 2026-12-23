@@ -12,7 +12,11 @@ def ensure(conn):
     conn.execute('CREATE TABLE IF NOT EXISTS reviews (review_id TEXT PRIMARY KEY, scan_id TEXT NOT NULL, status TEXT NOT NULL, notes TEXT, rationale TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)')
     conn.execute('CREATE TABLE IF NOT EXISTS review_events (event_id TEXT PRIMARY KEY, review_id TEXT NOT NULL, from_status TEXT, to_status TEXT NOT NULL, notes TEXT, created_at TEXT NOT NULL)')
     columns={row[1] for row in conn.execute('PRAGMA table_info(reviews)')}
-    if 'project_id' not in columns: conn.execute('ALTER TABLE reviews ADD COLUMN project_id TEXT')
+    if 'project_id' not in columns:
+        try:
+            conn.execute('ALTER TABLE reviews ADD COLUMN project_id TEXT')
+        except sqlite3.OperationalError as exc:
+            if 'duplicate column name' not in str(exc).lower(): raise
 def create(scan_id:str, notes:str='', project_id:str=None)->Dict[str,object]:
     now=datetime.now(timezone.utc).isoformat(); rid=str(uuid.uuid4()); conn=sqlite3.connect(DB_PATH); ensure(conn); conn.execute('INSERT INTO reviews(review_id,scan_id,status,notes,rationale,created_at,updated_at,project_id) VALUES(?,?,?,?,?,?,?,?)',(rid,scan_id,'pending',notes,'',now,now,project_id)); conn.execute('INSERT INTO review_events VALUES(?,?,?,?,?,?)',(str(uuid.uuid4()),rid,None,'pending',notes,now)); conn.commit(); conn.close(); return get(rid)
 def get(review_id:str):
