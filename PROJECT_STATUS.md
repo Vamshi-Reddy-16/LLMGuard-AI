@@ -41,6 +41,7 @@ Phase 5 — release hardening and documentation.
 - Phase 9F: existing React workspace extended with live Policy Studio and Security Review Center navigation backed by policy/review APIs. Frontend build and backend regression suite pass.
 - Phase 10A: SDK is now included in the installable package; CI installs the project before tests. Clean-environment reproduction passed, and GitHub Actions run `verify#26` is green on commit `9b7b747`.
 - Phase 10C: external benchmark interpretation was corrected. The synthetic-trained majority baseline is distinct from the descriptive external-set majority comparator (always injection, accuracy `0.7481`, FPR `1.0`). The `0.5263` detector disagreement value is no longer labelled as review workload; policy-routed workload remains unmeasured from the aggregate report.
+- Phase 10D: transformer loading is now guarded by a process-level lock and uses the pinned Hugging Face revision during local loading. On this machine, the recorded offline run measured cold initialization `1899.4 ms`, warm mean `29.5 ms`, median `29.4 ms`, p95 `30.9 ms` over 20 iterations; these are machine-specific measurements, not throughput claims.
 - Phase 9G: final standard verification completed: backend `31 passed`, frontend production build passed, local SDK examples ran against FastAPI, full external report is committed, and credential/worktree checks are clean. Browser interactive QA and Docker remain unverified because those tools are unavailable.
 
 ## Not yet verified

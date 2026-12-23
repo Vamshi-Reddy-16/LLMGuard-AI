@@ -1,11 +1,12 @@
 """Lazy, local-only transformer inference with an honest unavailable state."""
 from __future__ import annotations
-import importlib.util, os, time
+import importlib.util, os, time, threading
 from pathlib import Path
 from dataclasses import dataclass
 from typing import Dict, Optional
 
 MODEL_REVISION="90c9989b1a342275dd0d1a95aad283c04e075671"
+_MODEL_LOAD_LOCK = threading.Lock()
 
 @dataclass(frozen=True)
 class TransformerStatus:
@@ -36,13 +37,15 @@ class TransformerProvider:
             return TransformerStatus(False, self.model_name, "cpu", "torch unavailable: " + type(exc).__name__)
     def _load(self):
         if self._model is not None: return
-        status = self.status()
-        if not status.available: raise RuntimeError(status.reason)
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
-        kwargs = {"local_files_only": not self.allow_download}
-        self._tokenizer = AutoTokenizer.from_pretrained(self.model_name, **kwargs)
-        self._model = AutoModelForSequenceClassification.from_pretrained(self.model_name, **kwargs)
-        self._model.to(status.device); self._model.eval()
+        with _MODEL_LOAD_LOCK:
+            if self._model is not None: return
+            status = self.status()
+            if not status.available: raise RuntimeError(status.reason)
+            from transformers import AutoModelForSequenceClassification, AutoTokenizer
+            kwargs = {"local_files_only": not self.allow_download, "revision": MODEL_REVISION}
+            self._tokenizer = AutoTokenizer.from_pretrained(self.model_name, **kwargs)
+            self._model = AutoModelForSequenceClassification.from_pretrained(self.model_name, **kwargs)
+            self._model.to(status.device); self._model.eval()
     def predict(self, text: str) -> Dict[str, object]:
         if not isinstance(text, str) or not text.strip(): return {"status":"error", "reason":"text must be non-empty"}
         started=time.perf_counter(); status=self.status()

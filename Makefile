@@ -8,6 +8,8 @@ evaluate-offline:
 	PYTHONPATH=backend .venv/bin/python -m llmguard.evaluation
 health:
 	PYTHONPATH=backend .venv/bin/python scripts/healthcheck.py
+performance:
+	PYTHONPATH=backend .venv/bin/python -m llmguard.performance
 start-backend:
 	PYTHONPATH=backend .venv/bin/uvicorn llmguard.api:app --reload
 start-frontend:
