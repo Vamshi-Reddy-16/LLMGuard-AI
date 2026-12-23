@@ -1,6 +1,7 @@
 """Small FastAPI application around the offline detector."""
 from __future__ import annotations
 import json, sqlite3, uuid, os, time, hmac, secrets
+import logging
 from pathlib import Path
 from typing import List, Optional
 from fastapi import FastAPI, File, HTTPException, UploadFile, Query, Request, Response
@@ -20,7 +21,10 @@ from .model_registry import entries as model_registry_entries
 from .database import health as database_health
 from . import infra, metrics
 from .inference_worker import InferenceWorker
+from .logging_utils import configure_logging
 
+configure_logging()
+logger = logging.getLogger("llmguard.api")
 inference_worker = InferenceWorker()
 
 DB_PATH = Path("llmguard.sqlite3")
@@ -71,7 +75,9 @@ async def request_metadata(request: Request, call_next):
     request_id=str(uuid.uuid4()); started=time.perf_counter()
     response=await call_next(request); elapsed=(time.perf_counter()-started)*1000
     response.headers["X-Request-ID"]=request_id
-    response.headers["X-Process-Time-Ms"]=str(round(elapsed,3)); metrics.observe(elapsed, response.status_code); return response
+    response.headers["X-Process-Time-Ms"]=str(round(elapsed,3)); metrics.observe(elapsed, response.status_code)
+    logger.info("request_complete method=%s path=%s status=%s duration_ms=%.3f request_id=%s", request.method, request.url.path, response.status_code, elapsed, request_id)
+    return response
 
 class PromptRequest(BaseModel):
     text: str = Field(min_length=1, max_length=100_000)
