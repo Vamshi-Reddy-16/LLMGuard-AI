@@ -11,4 +11,14 @@ def test_sdk_reads_project_credentials_without_exposing_them(monkeypatch):
     client = LLMGuardClient()
     assert client.api_key == 'lgk_local-test'
     assert client.project_id == 'project-1'
-    assert client._headers() == {'Authorization': 'Bearer lgk_local-test', 'X-LLMGuard-Project': 'project-1'}
+    headers = client._headers()
+    assert headers['Authorization'] == 'Bearer lgk_local-test'
+    assert headers['X-LLMGuard-Project'] == 'project-1'
+    assert headers['X-Request-ID']
+    assert 'lgk_local-test' not in repr(client)
+
+def test_sdk_reads_base_url_and_closes_client(monkeypatch):
+    monkeypatch.setenv('LLMGUARD_BASE_URL', 'http://127.0.0.1:9')
+    client = LLMGuardClient()
+    assert client.base_url == 'http://127.0.0.1:9'
+    client.close()
