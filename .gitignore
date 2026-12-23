@@ -1,0 +1,15 @@
+.venv/
+llmguard.egg-info/
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+*.py[cod]
+models/*.joblib
+evaluation/generated/
+.env
+uploads/
+*.sqlite3
+node_modules/
+dist/
+

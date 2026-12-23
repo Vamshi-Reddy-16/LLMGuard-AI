@@ -1,0 +1,25 @@
+# Project status
+
+## Current phase
+
+Phase 1 — foundation, synthetic dataset, rules, and classical ML.
+
+## Verified
+
+- Repository initialized on `main`; no remote was present at project start.
+- Python 3.9.6, Node.js 24.20.0, npm 11.19.0, and Postman CLI 1.88.0 are available.
+- Python 3.12 is not installed on this machine. The project is currently written for Python 3.9+.
+- Phase 1 tests: `4 passed`.
+- Phase 1 training: completed with seed 42; 128 synthetic examples split into 96 train, 16 validation, and 16 test rows with group-level separation.
+- Classical test report: majority macro F1 0.333333, Logistic Regression 0.811765, Linear SVM 1.0, Multinomial Naive Bayes 0.546559. The test is synthetic and intentionally small.
+- CLI smoke test: a controlled prompt produced high risk with R001 and R003 evidence spans.
+
+## Not yet verified
+
+- Model benchmark results and end-to-end CLI tests (pending implementation).
+- Transformer, API, frontend, Docker, and CI features (future phases).
+
+## Limitations
+
+The dataset in this portfolio project is synthetic and does not establish real-world security effectiveness. Detection is a risk signal, not authorization or proof of an incident.
+

@@ -1,0 +1,9 @@
+{
+  "artifact": "linear_svm",
+  "label_mapping": {
+    "0": "benign",
+    "1": "suspicious"
+  },
+  "dataset": "synthetic",
+  "seed": 42
+}
