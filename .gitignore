@@ -9,6 +9,8 @@ models/*.joblib
 evaluation/generated/
 evaluation/*.joblib
 evaluation/phase6_latency.json
+evaluation/external_benchmark*.jsonl
+evaluation/external_benchmark*.manifest.json
 .env
 uploads/
 *.sqlite3

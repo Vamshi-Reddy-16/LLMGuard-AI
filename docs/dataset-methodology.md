@@ -1,3 +1,5 @@
 # Dataset methodology
 
 The checked-in `synthetic-v2` dataset is synthetic, deterministic, and generated from grouped templates with paraphrase-like variants. Each row carries sample ID, source, license metadata, template family, difficulty, and dataset version. The Phase 6 audit found 35 repeated groups within families, no cross-family exact or normalized near-duplicate leakage, balanced labels, and many label-pure vocabulary features. It covers benign general/programming/document/security-education requests plus hierarchy manipulation, role manipulation, protected instructions, secrets, indirect injection, and obfuscation. Group-aware stratified splitting keeps a template family in one partition. It is a development fixture, not evidence of field performance.
+
+Phase 7 includes an acquisition script that requires a caller-provided URL, revision, and license. Absent successful acquisition and license verification, external metrics remain unavailable rather than being inferred from synthetic data.

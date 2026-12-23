@@ -1,0 +1,9 @@
+{
+  "status": "not_acquired",
+  "source_candidate": "https://huggingface.co/datasets/neuralchemy/prompt-injection-binary",
+  "reason": "The local environment has no working Hugging Face Hub client/load_dataset API and no benchmark file was downloaded. No external performance is claimed.",
+  "license_verification": "not completed",
+  "sample_count": null,
+  "metrics": null,
+  "next_step": "Run scripts/acquire_public_benchmark.py only after reviewing the dataset card and license, then evaluate without tuning on the acquired test set."
+}
