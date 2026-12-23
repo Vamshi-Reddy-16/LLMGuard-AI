@@ -27,6 +27,7 @@ from . import context_security
 from . import approvals
 from .multi_agent import SecureWorkflow
 from .research.experiments import ensure as experiments_ensure,create as experiment_create,get as experiment_get
+from .mlops.model_lifecycle import ensure as lifecycle_ensure,register as lifecycle_register,get as lifecycle_get,validate as lifecycle_validate,transition as lifecycle_transition
 from .logging_utils import configure_logging
 
 configure_logging()
@@ -113,6 +114,7 @@ def db():
     context_security.ensure(conn)
     approvals.ensure(conn)
     experiments_ensure(conn)
+    lifecycle_ensure(conn)
     return conn
 def save(kind: str, result: dict, project_id: Optional[str] = None) -> str:
     scan_id = str(uuid.uuid4())
@@ -464,6 +466,28 @@ def get_experiment(experiment_id:str,request:Request):
     require_identity(request);conn=db();item=experiment_get(conn,experiment_id)
     if not item:conn.close();raise HTTPException(404,'experiment not found')
     authorize_project_request(request,item['project_id'],'analytics:read');conn.close();return item
+
+@app.post('/api/v1/mlops/models',status_code=201)
+def register_model(payload:dict,request:Request):
+    require_identity(request);project_id=str(payload.get('project_id',''));authorize_project_request(request,project_id,'analytics:read');conn=db();
+    try:return lifecycle_register(conn,payload)
+    finally:conn.close()
+
+@app.post('/api/v1/mlops/models/{model_id}/validate')
+def validate_model(model_id:str,payload:dict,request:Request):
+    identity=require_identity(request);conn=db();item=lifecycle_get(conn,model_id)
+    if not item:conn.close();raise HTTPException(404,'model not found')
+    try:return lifecycle_validate(conn,model_id,payload.get('metrics',{}),payload.get('gates',{}))
+    except (KeyError,ValueError) as exc:raise HTTPException(409,str(exc))
+    finally:conn.close()
+
+@app.post('/api/v1/mlops/models/{model_id}/transition')
+def transition_model(model_id:str,payload:dict,request:Request):
+    identity=require_identity(request);conn=db();item=lifecycle_get(conn,model_id)
+    if not item:conn.close();raise HTTPException(404,'model not found')
+    try:return lifecycle_transition(conn,model_id,str(payload.get('status','')),identity['user_id'],str(payload.get('reason','')))
+    except (KeyError,ValueError) as exc:raise HTTPException(409,str(exc))
+    finally:conn.close()
 
 @app.post("/api/v1/projects", status_code=201)
 def create_project(payload: dict):
