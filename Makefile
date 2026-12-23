@@ -10,6 +10,8 @@ health:
 	PYTHONPATH=backend .venv/bin/python scripts/healthcheck.py
 database-health:
 	PYTHONPATH=backend .venv/bin/python scripts/database_health.py
+migrate-database:
+	PYTHONPATH=backend .venv/bin/python scripts/migrate_database.py --source llmguard.sqlite3 --destination llmguard.migrated.sqlite3 --dry-run
 performance:
 	PYTHONPATH=backend .venv/bin/python -m llmguard.performance
 runtime-smoke:
