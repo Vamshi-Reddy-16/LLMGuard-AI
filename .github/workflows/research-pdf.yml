@@ -16,7 +16,7 @@ jobs:
       - name: Install LaTeX tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-bibtex-extra
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-bibtex-extra poppler-utils
       - name: Compile manuscript twice with bibliography
         working-directory: research
         run: |
