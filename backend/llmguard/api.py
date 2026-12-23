@@ -135,6 +135,16 @@ def me(request: Request):
     identity = require_identity(request); conn = db(); memberships = conn.execute("SELECT organization_id,role,status FROM memberships WHERE user_id=? AND status='active'", (identity["user_id"],)).fetchall(); conn.close()
     return {"user": identity["user"], "organizations": [{"organization_id": x[0], "role": x[1], "status": x[2]} for x in memberships]}
 
+@app.get("/api/v1/auth/sessions")
+def active_sessions(request: Request):
+    identity = require_identity(request); conn = db(); result = auth.sessions(conn, identity["user_id"]); conn.close(); return {"sessions": result}
+
+@app.delete("/api/v1/auth/sessions/{session_id}", status_code=204)
+def revoke_active_session(request: Request, session_id: str):
+    identity = require_identity(request); conn = db()
+    if not auth.revoke_session(conn, identity["user_id"], session_id): conn.close(); raise HTTPException(404, "session not found")
+    auth.audit(conn, identity["user_id"], None, "authentication.session_revoke", "success", request.headers.get("X-Request-ID"), target=session_id); conn.close()
+
 @app.post("/api/v1/auth/password")
 def change_password(request: Request, payload: dict, response: Response):
     identity = require_identity(request); password = str(payload.get("password", "")); auth.validate_password(password); conn = db(); conn.execute("UPDATE users SET password_hash=? WHERE user_id=?", (auth.PASSWORD_HASHER.hash(password), identity["user_id"])); auth.revoke_all(conn, identity["user_id"]); auth.audit(conn, identity["user_id"], None, "account.password_change", "success", request.headers.get("X-Request-ID")); conn.close(); response.delete_cookie(AUTH_COOKIE, path="/"); return {"status": "password_changed", "sessions_revoked": True}
@@ -153,6 +163,11 @@ def create_organization(request: Request, payload: dict):
 @app.get("/api/v1/organizations/{organization_id}/members")
 def members(request: Request, organization_id: str):
     require_org_permission(request, organization_id, "membership:manage"); conn = db(); rows = conn.execute("SELECT u.user_id,u.email,u.display_name,m.role,m.status FROM users u JOIN memberships m ON m.user_id=u.user_id WHERE m.organization_id=?", (organization_id,)).fetchall(); conn.close(); return {"members": [{"user_id": x[0], "email": x[1], "display_name": x[2], "role": x[3], "status": x[4]} for x in rows]}
+
+@app.get("/api/v1/organizations/{organization_id}/audit-events")
+def audit_events(request: Request, organization_id: str):
+    require_org_permission(request, organization_id, "membership:manage"); conn = db(); rows = conn.execute("SELECT event_id,created_at,actor_user_id,organization_id,project_id,action,target_resource,outcome,request_id FROM audit_events WHERE organization_id=? ORDER BY created_at DESC LIMIT 200", (organization_id,)).fetchall(); conn.close()
+    return {"events": [{"event_id": x[0], "created_at": x[1], "actor_user_id": x[2], "organization_id": x[3], "project_id": x[4], "action": x[5], "target_resource": x[6], "outcome": x[7], "request_id": x[8]} for x in rows]}
 
 @app.get("/api/v1/organizations/{organization_id}/projects")
 def organization_projects(request: Request, organization_id: str):

@@ -51,6 +51,7 @@ Phase 11 — v1.1 developer platform release.
 - Phase 11K: v1.1.0 versioning, release notes, developer platform documentation and explicit single-user/security limitations finalized. Final release gate is pending the remote CI run for the release commit.
 - Phase 12A: Argon2id account registration/login, hashed expiring server sessions, HttpOnly cookies, CSRF validation, logout and password-change session revocation added. Authentication regression suite: `46 passed`.
 - Phase 12B: organization records, active memberships, owner creation, invitation hashes/expiry/single-use acceptance and organization member listing added. Backend suite: `47 passed`.
+- Phase 12F: server session listing/revocation and organization-scoped administrative audit event read APIs added. Events omit credentials, tokens, passwords and raw content. Backend suite: `50 passed`.
 
 ## Not yet verified
 

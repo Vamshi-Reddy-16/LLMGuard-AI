@@ -77,6 +77,13 @@ def revoke(conn: sqlite3.Connection, raw: str) -> None:
 def revoke_all(conn: sqlite3.Connection, user_id: str) -> None:
     conn.execute("UPDATE sessions SET revoked_at=? WHERE user_id=? AND revoked_at IS NULL", (now(), user_id)); conn.commit()
 
+def sessions(conn: sqlite3.Connection, user_id: str) -> list[dict[str, Any]]:
+    rows = conn.execute("SELECT session_id,created_at,expires_at,revoked_at FROM sessions WHERE user_id=? ORDER BY created_at DESC", (user_id,)).fetchall()
+    return [{"session_id": x[0], "created_at": x[1], "expires_at": x[2], "revoked": bool(x[3])} for x in rows]
+
+def revoke_session(conn: sqlite3.Connection, user_id: str, session_id: str) -> bool:
+    cur = conn.execute("UPDATE sessions SET revoked_at=? WHERE session_id=? AND user_id=? AND revoked_at IS NULL", (now(), session_id, user_id)); conn.commit(); return cur.rowcount == 1
+
 def membership(conn: sqlite3.Connection, user_id: str, organization_id: str) -> Optional[dict[str, Any]]:
     row = conn.execute("SELECT membership_id,role,status FROM memberships WHERE user_id=? AND organization_id=?", (user_id, organization_id)).fetchone()
     return {"membership_id": row[0], "role": row[1], "status": row[2]} if row else None
