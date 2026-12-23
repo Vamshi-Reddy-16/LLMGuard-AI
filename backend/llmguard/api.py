@@ -12,6 +12,7 @@ from .providers import GeminiProvider
 from .calibration import decide
 from .gateway import GatewayRequest, inspect as inspect_gateway
 from .transformer import TransformerProvider
+from .policy import PROFILES, evaluate_policy
 
 DB_PATH = Path("llmguard.sqlite3")
 app = FastAPI(title="LLMGuard AI", version="0.3.0", description="Prompt injection risk analysis; detection is not authorization.")
@@ -61,6 +62,12 @@ def policy_decision(payload: dict):
     score=payload.get('risk_score')
     if not isinstance(score,(int,float)) or not 0 <= score <= 1: raise HTTPException(422,'risk_score must be between 0 and 1')
     return decide(float(score),bool(payload.get('detector_disagreement',False)))
+@app.get("/api/v1/policies")
+def policies(): return {"policies":[{"policy_id":k,"config":v} for k,v in PROFILES.items()]}
+@app.post("/api/v1/policies/{policy_id}/evaluate")
+def evaluate_policy_endpoint(policy_id: str, payload: dict):
+    try: return evaluate_policy(policy_id,payload,payload.get('source','prompt'))
+    except ValueError as exc: raise HTTPException(422,str(exc))
 @app.post("/gateway/v1/inspect")
 def gateway(req: GatewayRequest):
     try: return inspect_gateway(req)
