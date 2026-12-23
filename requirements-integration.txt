@@ -1,3 +1,5 @@
 # Disposable service-integration dependencies; never required for offline CI.
 psycopg[binary]>=3.1,<4
 redis>=5,<6
+# Optional real MCP protocol verification; MCP SDK currently requires Python 3.11+.
+mcp>=1.19,<3

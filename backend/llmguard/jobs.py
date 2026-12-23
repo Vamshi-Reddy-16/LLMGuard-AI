@@ -30,6 +30,8 @@ def ensure(conn: sqlite3.Connection) -> None:
         started_at TEXT, completed_at TEXT, retry_count INTEGER NOT NULL DEFAULT 0,
         idempotency_key TEXT, input_sha256 TEXT, result TEXT, failure_detail TEXT,
         UNIQUE(project_id, idempotency_key))""")
+    conn.execute("CREATE TABLE IF NOT EXISTS job_payloads(job_id TEXT PRIMARY KEY, payload TEXT NOT NULL, created_at TEXT NOT NULL)")
+    conn.commit()
 
 def _transition(conn: sqlite3.Connection, job_id: str, status: str, **fields: Any) -> None:
     row = conn.execute("SELECT status FROM jobs WHERE job_id=?", (job_id,)).fetchone()
@@ -44,6 +46,7 @@ def _run(job_id: str, text: str) -> None:
         _transition(conn, job_id, "running", started_at=now(), progress=10)
         result = analyze(text)
         _transition(conn, job_id, "completed", completed_at=now(), progress=100, result=json.dumps(result))
+        conn.execute("DELETE FROM job_payloads WHERE job_id=?", (job_id,)); conn.commit()
     except Exception as exc:
         try: _transition(conn, job_id, "failed", completed_at=now(), failure_detail=type(exc).__name__, progress=100)
         except ValueError: pass
@@ -57,8 +60,18 @@ def submit(conn: sqlite3.Connection, project_id: str, organization_id: str | Non
         existing = conn.execute("SELECT * FROM jobs WHERE project_id=? AND idempotency_key=?", (project_id, idempotency_key)).fetchone()
         if existing: return get(conn, existing[0])
     job_id = str(uuid.uuid4())
-    conn.execute("INSERT INTO jobs(job_id,organization_id,project_id,creator_id,job_type,status,submitted_at,idempotency_key,input_sha256) VALUES(?,?,?,?,?,?,?,?,?)", (job_id,organization_id,project_id,creator_id,job_type,"queued",now(),idempotency_key,hashlib.sha256(text.encode()).hexdigest()))
-    conn.commit(); _futures[job_id] = _executor.submit(_run, job_id, text)
+    digest = hashlib.sha256(text.encode()).hexdigest()
+    conn.execute("INSERT INTO jobs(job_id,organization_id,project_id,creator_id,job_type,status,submitted_at,idempotency_key,input_sha256) VALUES(?,?,?,?,?,?,?,?,?)", (job_id,organization_id,project_id,creator_id,job_type,"queued",now(),idempotency_key,digest))
+    conn.execute("INSERT INTO job_payloads(job_id,payload,created_at) VALUES(?,?,?)", (job_id, text, now()))
+    conn.commit()
+    if os.getenv("LLMGUARD_JOB_MODE", "local").lower() == "redis":
+        try:
+            from .broker import RedisJobBroker
+            RedisJobBroker().publish(job_id=job_id, organization_id=organization_id, project_id=project_id, job_type=job_type, input_sha256=digest)
+        except Exception as exc:
+            _transition(conn, job_id, "failed", completed_at=now(), failure_detail=type(exc).__name__, progress=100)
+    else:
+        _futures[job_id] = _executor.submit(_run, job_id, text)
     return get(conn, job_id)
 
 def get(conn: sqlite3.Connection, job_id: str) -> dict | None:
@@ -79,3 +92,12 @@ def cancel(conn: sqlite3.Connection, job_id: str) -> dict:
     _transition(conn, job_id, "cancelled", completed_at=now()); future = _futures.get(job_id)
     if future: future.cancel()
     return get(conn, job_id)
+
+
+def payload(conn: sqlite3.Connection, job_id: str) -> str | None:
+    row = conn.execute("SELECT payload FROM job_payloads WHERE job_id=?", (job_id,)).fetchone()
+    return row[0] if row else None
+
+
+def remove_payload(conn: sqlite3.Connection, job_id: str) -> None:
+    conn.execute("DELETE FROM job_payloads WHERE job_id=?", (job_id,)); conn.commit()

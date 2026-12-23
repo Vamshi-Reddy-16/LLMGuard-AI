@@ -4,6 +4,10 @@ import os, time
 from .inference_worker import InferenceWorker
 
 def main() -> None:
+    if os.getenv("LLMGUARD_JOB_MODE", "local").lower() == "redis":
+        from .distributed_worker import DistributedWorker
+        DistributedWorker().run_forever()
+        return
     worker = InferenceWorker()
     print({"component": "inference-worker", "status": worker.status(), "pid": os.getpid()}, flush=True)
     try:
