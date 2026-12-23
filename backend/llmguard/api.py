@@ -127,7 +127,8 @@ def revoke_credential(project_id: str, key_id: str):
     if not workspaces.revoke(conn, key_id, project_id): conn.close(); raise HTTPException(404, "credential not found or already revoked")
     conn.close()
 @app.get("/api/v1/models")
-def models():
+def models(request: Request):
+    if getattr(request.state, "project_auth", None): auth_project(request, "read:models")
     transformer=TransformerProvider().status()
     return {"models": [{"name": "rules", "status": "available"}, {"name": "linear_svm", "status": "available"}, {"name": transformer.model_name, "status": "available" if transformer.available else "unavailable", "device": transformer.device, "reason": transformer.reason}]}
 @app.get("/api/v1/providers/gemini/status")
