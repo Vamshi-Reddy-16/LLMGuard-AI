@@ -1,0 +1,14 @@
+{
+  "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+  "status": {
+    "available": false,
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "device": "cpu",
+    "reason": "dependency unavailable or weights not explicitly acquired"
+  },
+  "dataset_version": "synthetic-v2",
+  "trained": false,
+  "limitations": [
+    "No embedding weights are downloaded by standard CI."
+  ]
+}
